@@ -1,0 +1,14 @@
+:root{--ink:#1b1825;--muted:#5d586b;--paper:#f3f2f7;--accent:#5234be;--line:#e2deeb}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 70% 0,#ebe4fb,transparent 42rem),var(--paper)}
+header,.head{background:#171422;color:white}header{border-color:#312a44}
+.brand small{color:#c1b6d2}.mark{background:radial-gradient(circle at 52% 68%,#ffe0a7 0 25%,transparent 26%),linear-gradient(0deg,#5c43a7 32%,transparent 33%),linear-gradient(140deg,#6240c5,#bda0fb);box-shadow:0 0 22px #b89bff40}
+.nav button{color:#d2c8e1}.nav button:hover,.nav button.active{color:white;background:#3b2a63}
+.wrap{padding-top:28px}.hero{min-height:248px;border-radius:26px;align-items:center;background:#141021;box-shadow:0 14px 30px #29144528;padding:clamp(21px,4.1vw,56px)}
+#setup .hero{background:linear-gradient(90deg,#130f22 3%,#130f22ef 30%,#22153e55 69%,#140e2300),url(academy-hero.webp) 70% center/cover}
+.hero:after{content:none}.hero h1{font-size:clamp(2.15rem,5vw,4.5rem);letter-spacing:-.07em;line-height:1;margin:.18em 0}.hero .eyebrow{color:#d5bcfe}.hero .stat{background:#231732dc;border:1px solid #ffffff40;backdrop-filter:blur(14px)}
+#setup h2{letter-spacing:-.035em}.days{gap:14px}.day{border-radius:20px;min-height:130px;background:#ffffffc7;transition:background .18s,border-color .18s,transform .18s}.day:hover{transform:translateY(-2px)}.day.active{background:#ede6ff;border-color:#764ee3;box-shadow:inset 0 0 0 1px #764ee3}.day .number{color:#635183}.day b{font-size:clamp(1.12rem,2vw,1.38rem)}
+.panel,.role,.libcard{background:#fff;box-shadow:0 8px 24px #35224d08;border-radius:22px}.side{background:#221a34;color:#fff}.side .muted{color:#d5cae4}.side .rule{border-color:#554464}.step i{background:#4e3676;color:#f0ddff}
+.primary{background:#5234be;box-shadow:0 5px 12px #5234be30}.primary:hover{background:#42279f}.primary:disabled{background:#e7e2ed;color:#635b71;box-shadow:none}.secondary{background:#eee8fb;color:#3d2875}.role.current{background:#f4efff;border-color:#916ce6;box-shadow:inset 0 0 0 1px #916ce6}.stage h2,.read h2{letter-spacing:-.035em}.draw{background:radial-gradient(ellipse at 50% 36%,#493764,transparent 64%),#151122}.stage:has(.draw){box-shadow:0 16px 56px #21133644}.rotor{filter:drop-shadow(0 0 20px #d6abff40)}.historyItem:hover{background:#f8f5ff}.libraryGrid{gap:14px}
+@media(min-width:1000px){.head{padding-top:34px}.wrap{padding-top:34px}}
+@media(max-width:700px){.head{padding:12px}.nav{background:#221a34}.nav button.active{background:#4b3478}.hero{min-height:210px}.hero .stat{display:none}#setup .hero{background-position:70% center}.hero>div:first-child{max-width:83%}.day{min-height:0}.panel,.role,.libcard{border-radius:17px}}
+@media(prefers-reduced-motion:reduce){.day{transition:none}.day:hover{transform:none}}
