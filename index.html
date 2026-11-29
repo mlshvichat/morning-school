@@ -60,10 +60,12 @@ function shuffle(items){
   }
   return items;
 }
-function drawRoles(){
+function drawRoles(redraws=0, current=[]){
+  const eligible=([,seller])=>redraws>=5 || !/^(иван|ваня)(?:\s|$)/i.test(seller);
+  if(!names.some(seller=>eligible([null,seller])))return [];
   const roster=[...names].sort();
   const key=JSON.stringify(roster);
-  if(schedule?.key!==key || !Array.isArray(schedule.queue) || !schedule.queue.length){
+  if(schedule?.key!==key || !Array.isArray(schedule.queue) || !schedule.queue.some(eligible)){
     const previous=schedule?.last||[];
     const ring=shuffle([...roster]);
     if(ring.length%2)ring.push(null);
@@ -88,10 +90,13 @@ function drawRoles(){
     if(roster.length===2 && weeks[0][0]===previous[0])weeks[0].reverse();
     schedule={key,queue:weeks.concat(weeks.map(([a,b])=>[b,a]))};
   }
-  return schedule.last=schedule.queue.shift();
+  const changed=schedule.queue.findIndex(pair=>eligible(pair) && (pair[0]!==current[0] || pair[1]!==current[1]));
+  const index=changed<0?schedule.queue.findIndex(eligible):changed;
+  return schedule.last=schedule.queue.splice(index,1)[0];
 }
 function spin(){
   const active=round;
+  if(!active.seller)return;
   const wheel=[active.client,active.seller,...shuffle(names.filter(n=>n!==active.client&&n!==active.seller)).slice(0,4)];
   $('roles').hidden=true;
   $('stage').innerHTML='<div class="draw"><div class="label">Жеребьёвка ролей</div><div class="rotor"><div class="drum" aria-hidden="true">'+wheel.map((n,i)=>'<i style="--angle:'+i*60+'deg">'+esc(n.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join(''))+'</i>').join('')+'</div></div><h2 role="status">Выбираем покупателя…</h2><button class="ghost" id="revealRoles">Показать сразу</button></div>';
@@ -123,9 +128,19 @@ function start(){
   const card=pick(pool);
   used[day]=[...drawn,card.id];
   save();
-  round={card,client,seller,stage:'clientGate',started:Date.now()};
+  round={card,client,seller,stage:'clientGate',redraws:0,started:Date.now()};
   $('setup').hidden=true;
   $('session').hidden=false;
+  renderStage();
+  spin();
+  window.scrollTo(0,0);
+}
+function redrawRoles(){
+  if(round?.stage!=='clientGate')return;
+  const redraws=round.redraws+1;
+  const [client,seller]=drawRoles(redraws,[round.client,round.seller]);
+  round={...round,client,seller,redraws};
+  save();
   renderStage();
   spin();
   window.scrollTo(0,0);
@@ -177,7 +192,8 @@ if(showPhoneCard()){
   });
   return;
 }
-function renderStage(){if(!round)return;$('roles').hidden=false;const {card:c,client,seller,stage:s}=round;const friday=c.day==='fri';$('sessionNote').hidden=['play','sellerRead','sellerGate','done'].includes(s);$('sessionNote').textContent='Автомобиль из объявления может находиться на удалённой площадке. Уточните статус конкретного экземпляра и порядок осмотра. Выставочные машины — отдельные автомобили.';$('roundTag').textContent=`${days[c.day].name} · ${c.id}`;$('roles').innerHTML=`<div class="role ${s.startsWith('client')?'current':''}"><span>КЛИЕНТ</span><strong>${esc(client)}</strong></div><div class="role ${s.startsWith('seller')||s==='play'?'current':''}"><span>ПРОДАВЕЦ</span><strong>${esc(seller)}</strong></div>`;let out='';if(s==='clientGate')out=`<div class="lock">🔒</div><div class="label">Подготовка покупателя</div><h2>${esc(client)}, вы играете покупателя</h2><p class="muted">Прочитайте легенду про себя. Пока вы готовитесь, продавец отводит взгляд от экрана.</p><button class="primary" data-stage="clientRead">Открыть легенду</button>`;
+function renderStage(){if(!round)return;$('roles').hidden=!round.seller;const {card:c,client,seller,stage:s}=round;const friday=c.day==='fri';$('sessionNote').hidden=['play','sellerRead','sellerGate','done'].includes(s);$('sessionNote').textContent='Автомобиль из объявления может находиться на удалённой площадке. Уточните статус конкретного экземпляра и порядок осмотра. Выставочные машины — отдельные автомобили.';$('roundTag').textContent=`${days[c.day].name} · ${c.id}`;$('roles').innerHTML=`<div class="role ${s.startsWith('client')?'current':''}"><span>КЛИЕНТ</span><strong>${esc(client)}</strong></div><div class="role ${s.startsWith('seller')||s==='play'?'current':''}"><span>ПРОДАВЕЦ</span><strong>${esc(seller)}</strong></div>`;let out='';if(s==='clientGate'&&!seller)out=`<h2>Продавец пока не выбран</h2><p class="muted">В этом составе продавца можно выбрать с пятого перевыбора. Перевыборов: ${round.redraws} из 5.</p><button class="primary" id="redrawRoles">Перевыбрать</button>`;
+else if(s==='clientGate')out=`<div class="lock">🔒</div><div class="label">Подготовка покупателя</div><h2>${esc(client)}, вы играете покупателя</h2><p class="muted">Прочитайте легенду про себя. Пока вы готовитесь, продавец отводит взгляд от экрана.</p><button class="primary" data-stage="clientRead">Открыть легенду</button><br><button class="ghost" id="redrawRoles">Перевыбрать</button>`;
 else if(s==='clientRead')out=`<div class="read"><div class="label">Личная встреча в автосалоне · ${c.id}</div><h2>${esc(c.title)}</h2>${renderLegend(c)}${phoneQr(c,'client')}<button class="primary full" data-stage="${friday?'sellerGate':'play'}">Закрыть легенду</button></div>`;
 else if(s==='sellerGate')out=`<div class="lock">🔒</div><div class="label">Шаг 2 / Карточка менеджера</div><h2>${esc(seller)}, вы играете продавца</h2><p class="muted">Легенда клиента закрыта. Вам доступны только исходные потребности.</p><button class="primary" data-stage="sellerRead">Открыть потребности</button>`;
 else if(s==='sellerRead')out=`<div class="read"><div class="label">Карточка менеджера · ${c.id}</div><h2>Что известно о клиенте</h2>${renderBrief(c.brief)}${phoneQr(c,'seller')}<button class="primary full" data-stage="play">Закрыть карточку и начать</button></div>`;
@@ -221,4 +237,4 @@ function renderLib(){
   $('expandAll').textContent='Раскрыть страницу';
 }
 function renderHistory(){$('historyList').innerHTML=history.length?history.map(h=>`<div class="historyItem"><div><b>${esc(h.id)} · ${esc(h.title)}</b><div class="tiny muted">${esc(h.seller)} (продавец) / ${esc(h.client)} (клиент)</div><div class="tiny muted">${esc(new Date(h.date).toLocaleString('ru-RU'))}${h.feedback?' · '+esc(h.feedback):''}</div></div>${h.score?`<div><b>${esc(h.score)}</b><div class="tiny muted">${h.checks??0}/3 критерия</div></div>`:""}</div>`).join(''):'<p class="muted">Завершённых раундов пока нет.</p>'}
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));$('dayButtons').addEventListener('click',e=>{let b=e.target.closest('[data-day]');if(b){day=b.dataset.day;renderSetup()}});$('nameForm').addEventListener('submit',e=>{e.preventDefault();add($('nameInput').value);$('nameInput').value='';$('nameInput').focus()});$('bulkAdd').onclick=()=>{add($('bulk').value);$('bulk').value=''};$('names').onclick=e=>{let b=e.target.closest('[data-remove]');if(b){names.splice(Number(b.dataset.remove),1);renderSetup()}};$('start').onclick=()=>{if($('nameInput').value.trim()){add($('nameInput').value);$('nameInput').value=''}if($('bulk').value.trim()){add($('bulk').value);$('bulk').value=''}start()};$('demo').onclick=()=>{if(names.length<2)add('Александр, Мария, Дмитрий, Анна');start()};$('exitRound').onclick=()=>{if(round?.stage==='done'||confirm('Выйти из раунда? Результат не попадёт в историю.'))reset()};$('stage').onclick=e=>{let b=e.target.closest('button');if(!b||!round)return;if(b.dataset.stage){round.stage=b.dataset.stage;renderStage();window.scrollTo(0,0)}else if(b.id==='finishRound')finish();else if(b.id==='nextRound'){start()}else if(b.id==='backSetup')reset()};$('libDay').onchange=$('libSearch').oninput=()=>{page=0;renderLib()};$('prevPage').onclick=()=>{page--;renderLib();window.scrollTo(0,0)};$('nextPage').onclick=()=>{page++;renderLib();window.scrollTo(0,0)};$('expandAll').onclick=()=>{let a=[...document.querySelectorAll('.libcard')],open=a.some(x=>!x.open);a.forEach(x=>x.open=open);$('expandAll').textContent=open?'Свернуть страницу':'Раскрыть страницу'};$('clearHistory').onclick=()=>{if(confirm('Удалить локальную историю и сбросить использованные карточки?')){history=[];used={};schedule=null;save();renderHistory();renderSetup()}};renderSetup();})();</script></body></html>
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));$('dayButtons').addEventListener('click',e=>{let b=e.target.closest('[data-day]');if(b){day=b.dataset.day;renderSetup()}});$('nameForm').addEventListener('submit',e=>{e.preventDefault();add($('nameInput').value);$('nameInput').value='';$('nameInput').focus()});$('bulkAdd').onclick=()=>{add($('bulk').value);$('bulk').value=''};$('names').onclick=e=>{let b=e.target.closest('[data-remove]');if(b){names.splice(Number(b.dataset.remove),1);renderSetup()}};$('start').onclick=()=>{if($('nameInput').value.trim()){add($('nameInput').value);$('nameInput').value=''}if($('bulk').value.trim()){add($('bulk').value);$('bulk').value=''}start()};$('demo').onclick=()=>{if(names.length<2)add('Александр, Мария, Дмитрий, Анна');start()};$('exitRound').onclick=()=>{if(round?.stage==='done'||confirm('Выйти из раунда? Результат не попадёт в историю.'))reset()};$('stage').onclick=e=>{let b=e.target.closest('button');if(!b||!round)return;if(b.dataset.stage){round.stage=b.dataset.stage;renderStage();window.scrollTo(0,0)}else if(b.id==='redrawRoles')redrawRoles();else if(b.id==='finishRound')finish();else if(b.id==='nextRound'){start()}else if(b.id==='backSetup')reset()};$('libDay').onchange=$('libSearch').oninput=()=>{page=0;renderLib()};$('prevPage').onclick=()=>{page--;renderLib();window.scrollTo(0,0)};$('nextPage').onclick=()=>{page++;renderLib();window.scrollTo(0,0)};$('expandAll').onclick=()=>{let a=[...document.querySelectorAll('.libcard')],open=a.some(x=>!x.open);a.forEach(x=>x.open=open);$('expandAll').textContent=open?'Свернуть страницу':'Раскрыть страницу'};$('clearHistory').onclick=()=>{if(confirm('Удалить локальную историю и сбросить использованные карточки?')){history=[];used={};schedule=null;save();renderHistory();renderSetup()}};renderSetup();})();</script></body></html>
