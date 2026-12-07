@@ -20,8 +20,8 @@ function reset() {
   if (service) service.terminate().catch(() => {});
   service = null;
   frames = []; fingerprints = [];
-  el('photos').replaceChildren(); el('copy').value = '';
-  for (const id of ['clear','result','label','copy']) el(id).hidden = true;
+  listing.reset();
+  for (const id of ['clear','result']) el(id).hidden = true;
   el('start').disabled = false;
   status('');
 }
@@ -80,7 +80,7 @@ function difference(a,b) {
 function tick(immediate = false) {
   if(!armed || !video.videoWidth || video.readyState<2) return;
   const photo=phase==='photo', count=photo?el('photos').childElementCount:frames.length;
-  if(count >= (photo?4:12)) return;
+  if(!photo && count >= 12) return;
   const grid=sample(96,64).getContext('2d').getImageData(0,0,96,64).data;
   if(!immediate && (!previous || difference(previous,grid)>(photo?4:1.4))) {previous=grid;stableSince=clock();return;}
   if((!immediate && clock()-stableSince<850) || fingerprints.some(f=>difference(f,grid)<(photo?7:1.8))) return;
@@ -88,8 +88,8 @@ function tick(immediate = false) {
   const w=Math.min(1800,Math.round(video.videoWidth*region.w));
   const canvas=sample(w,Math.max(1,Math.round(w*region.h*video.videoHeight/(region.w*video.videoWidth))));
   if(photo) {
-    const img=new Image(); img.alt='Снимок автомобиля '+(count+1); img.src=canvas.toDataURL('image/jpeg',.9);
-    el('photos').append(img); el('result').hidden=false; status('Снимков: '+(count+1)+' из 4.');
+    listing.add(canvas.toDataURL('image/jpeg',.9));
+    el('result').hidden=false; status('Сохранено фото: '+(count+1)+'.');
   } else {frames.push(canvas);status('Сохранено текстовых кадров: '+frames.length+' из 12.');}
 }
 function loadOCR() {
@@ -132,7 +132,7 @@ async function finish(sharingEnded = false) {
       if(token!==generation)return;
       cleanLines(result.data.text).forEach(s=>lines.add(s));
     }
-    el('copy').value=[...lines].join('\n');el('label').hidden=el('copy').hidden=false;
+    listing.setText([...lines].join('\n'));
     status(lines.size?'Готово. Проверь цифры, текст и отсутствие цены.':'Текст не распознан.');
   } catch {if(token===generation)status('Распознавание недоступно. Проверь интернет для загрузки языкового модуля.');}
   finally {if(worker && (service===worker || !service))await worker.terminate().catch(()=>{});if(token===generation){frames=[];service=null;}}
