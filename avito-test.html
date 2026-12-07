@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Карточка автомобиля · Утренняя школа</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f2;color:#182920;font:17px/1.55 system-ui,sans-serif}main{max-width:780px;margin:8vh auto;padding:24px}header{border-bottom:1px solid #cad4cd;padding-bottom:14px;color:#4a6254}h1{font-size:clamp(32px,5vw,54px);line-height:1.1;letter-spacing:-.045em}section,form{background:white;padding:clamp(18px,4vw,34px);border-radius:18px;margin:18px 0}label,h2{font-weight:700}input,button{font:inherit;border-radius:9px;padding:10px 14px}input{display:block;width:100%;margin:7px 0 16px;border:1px solid #778b7d}button{background:#214832;color:white;border:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #679e80}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px}dd{margin:0}p{color:#4a6254}h2{margin:0}small{display:block;margin-top:12px}
+</style>
+<main><header>Утренняя школа / Тестовый раздел</header>
+<h1>Карточка автомобиля</h1>
+<form id="lookup" autocomplete="off"><label for="link">Ссылка на автомобиль с Авито</label>
+<input id="link" type="url" placeholder="https://www.avito.ru/…" required>
+<button>Показать</button> <button type="button" id="example">Пример с Chrysler</button>
+<small>В этом тесте доступны только сведения из адреса объявления. Загрузка фотографий и описания ещё не подключена.</small></form>
+<div id="message" role="status"></div><section id="card" hidden><h2 id="vehicle"></h2><dl id="specs"></dl><button id="close">Закрыть карточку</button></section></main>
+<script>
+const form = document.querySelector('#lookup');
+const input = document.querySelector('#link');
+const card = document.querySelector('#card');
+const specs = document.querySelector('#specs');
+const message = document.querySelector('#message');
+const title = document.querySelector('#vehicle');
+function clearCard() {
+  card.hidden = true;
+  specs.replaceChildren();
+  title.textContent = '';
+  message.textContent = '';
+}
+function clearPage() {
+  clearCard();
+  input.value = '';
+}
+function addSpec(label, value) {
+  const term = document.createElement('dt');
+  const detail = document.createElement('dd');
+  term.textContent = label;
+  detail.textContent = value;
+  specs.append(term, detail);
+}
+function showListing() {
+  clearCard();
+  let url;
+  try { url = new URL(input.value.trim()); } catch { message.textContent = 'Проверь адрес ссылки.'; return; }
+  const match = url.pathname.match(/^\/[^/]+\/avtomobili\/([^/]+)_(\d+)\/?$/);
+  if (url.protocol !== 'https:' || !['avito.ru','www.avito.ru','m.avito.ru'].includes(url.hostname) || !match) {
+    message.textContent = 'Вставь полную ссылку на объявление об автомобиле на Авито.';
+    return;
+  }
+  const parts = match[1].match(/^(.*?)_(\d{4})(?:_([\d_]+)_km)?$/);
+  title.textContent = (parts ? parts[1] : match[1]).split('_').map(word => /^(at|mt|amt|cvt)$/i.test(word) ? word.toUpperCase() : word[0]?.toUpperCase() + word.slice(1)).join(' ');
+  if (parts) {
+    addSpec('Год', parts[2]);
+    if (parts[3]) addSpec('Пробег', Number(parts[3].replaceAll('_','')).toLocaleString('ru-RU') + ' км');
+  }
+  addSpec('Номер объявления', match[2]);
+  card.hidden = false;
+  message.textContent = 'Открыта временная карточка по данным ссылки.';
+}
+form.addEventListener('submit', event => { event.preventDefault(); showListing(); });
+input.addEventListener('input', clearCard);
+document.querySelector('#example').onclick = () => {
+  input.value = 'https://www.avito.ru/smolensk/avtomobili/chrysler_crossfire_3.2_at_2004_168_151_km_8607047596';
+  showListing();
+};
+document.querySelector('#close').onclick = () => { clearPage(); input.focus(); };
+window.addEventListener('pagehide', clearPage);
+</script></html>
