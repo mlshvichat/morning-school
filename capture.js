@@ -58,6 +58,7 @@ video.onpointerup = e => {
   if (!anchor) return;
   video.onpointermove(e); anchor = null;
   el('keep').disabled = !region || region.w*video.videoWidth<60 || region.h*video.videoHeight<25;
+  if (!el('keep').disabled && phase==='photo') status('Область снимка: '+Math.round(region.w*video.videoWidth)+' × '+Math.round(region.h*video.videoHeight)+' пикс. Для большей детализации разверни фото в исходной вкладке перед захватом.');
 };
 video.onpointercancel = () => { anchor=null; };
 el('keep').onclick = () => {
@@ -66,10 +67,13 @@ el('keep').onclick = () => {
 };
 el('redraw').onclick = () => changePhase(phase);
 function sample(width,height) {
+  const x = Math.round(region.x * video.videoWidth);
+  const y = Math.round(region.y * video.videoHeight);
+  const cropWidth = Math.max(1, Math.round((region.x + region.w) * video.videoWidth) - x);
+  const cropHeight = Math.max(1, Math.round((region.y + region.h) * video.videoHeight) - y);
   const canvas=document.createElement('canvas');
-  canvas.width=width; canvas.height=height;
-  canvas.getContext('2d').drawImage(video,region.x*video.videoWidth,region.y*video.videoHeight,
-    region.w*video.videoWidth,region.h*video.videoHeight,0,0,width,height);
+  canvas.width=width ?? cropWidth; canvas.height=height ?? cropHeight;
+  canvas.getContext('2d').drawImage(video,x,y,cropWidth,cropHeight,0,0,canvas.width,canvas.height);
   return canvas;
 }
 function difference(a,b) {
@@ -86,9 +90,9 @@ function tick(immediate = false) {
   if((!immediate && clock()-stableSince<850) || fingerprints.some(f=>difference(f,grid)<(photo?7:1.8))) return;
   fingerprints.push(grid);
   const w=Math.min(1800,Math.round(video.videoWidth*region.w));
-  const canvas=sample(w,Math.max(1,Math.round(w*region.h*video.videoHeight/(region.w*video.videoWidth))));
+  const canvas=photo ? sample() : sample(w,Math.max(1,Math.round(w*region.h*video.videoHeight/(region.w*video.videoWidth))));
   if(photo) {
-    listing.add(canvas.toDataURL('image/jpeg',.9));
+    listing.add(canvas.toDataURL('image/png'),canvas.width,canvas.height);
     el('result').hidden=false; status('Сохранено фото: '+(count+1)+'.');
   } else {frames.push(canvas);status('Сохранено текстовых кадров: '+frames.length+' из 12.');}
 }
@@ -141,9 +145,10 @@ el('start').onclick=async()=>{
   reset();const token=generation;el('start').disabled=true;
   try {
     if(!navigator.mediaDevices?.getDisplayMedia)throw Error('unsupported');
-    const chosen=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:false,selfBrowserSurface:'exclude'});
+    const chosen=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',width:{ideal:3840},height:{ideal:2160},resizeMode:{ideal:'none'}},audio:false,selfBrowserSurface:'exclude'});
     if(token!==generation){chosen.getTracks().forEach(t=>t.stop());return;}
     stream=chosen;const track=stream.getVideoTracks()[0];
+    if ('contentHint' in track) track.contentHint='detail';
     if(track.getSettings().displaySurface && track.getSettings().displaySurface!=='browser')throw Error('tab');
     el('clear').hidden=false;el('capture').hidden=false;video.srcObject=stream;
     track.onended=()=>finish(true);await video.play();if(token!==generation || !stream)return;
