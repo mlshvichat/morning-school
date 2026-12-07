@@ -33,8 +33,8 @@ function changePhase(next) {
   el('textMode').hidden = phase === 'text';
   el('heading').textContent = phase === 'photo' ? 'Фотографии' : 'Характеристики и описание';
   el('guide').textContent = phase === 'photo'
-    ? 'Открой крупное фото. Здесь выдели мышью сам снимок без цены и нажми «Запомнить область». Затем листай фото в объявлении, задерживаясь на каждом на две секунды.'
-    : 'В объявлении разверни описание. Здесь выдели область текста без боковой колонки и нажми «Запомнить область». Прокручивай характеристики и описание с паузой в две секунды.';
+    ? 'Открой крупное фото. Здесь выдели мышью сам снимок без цены и нажми «Сохранить первый кадр». Затем листай фото в объявлении, задерживаясь на каждом на две секунды.'
+    : 'В объявлении разверни описание. Здесь выдели область текста без боковой колонки и нажми «Сохранить первый кадр». Прокручивай характеристики и описание с паузой в две секунды.';
 }
 function point(e) {
   const box = video.getBoundingClientRect();
@@ -62,7 +62,7 @@ video.onpointerup = e => {
 video.onpointercancel = () => { anchor=null; };
 el('keep').onclick = () => {
   armed=true; previous=null; el('keep').hidden=true; el('redraw').hidden=false;
-  status('Область выбрана. Можно перейти во вкладку объявления.');
+  tick(true);
 };
 el('redraw').onclick = () => changePhase(phase);
 function sample(width,height) {
@@ -77,13 +77,13 @@ function difference(a,b) {
   for(let i=0;i<a.length;i+=4) total+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);
   return total/(a.length*.75);
 }
-function tick() {
+function tick(immediate = false) {
   if(!armed || !video.videoWidth || video.readyState<2) return;
   const photo=phase==='photo', count=photo?el('photos').childElementCount:frames.length;
   if(count >= (photo?4:12)) return;
   const grid=sample(96,64).getContext('2d').getImageData(0,0,96,64).data;
-  if(!previous || difference(previous,grid)>(photo?4:1.4)) {previous=grid;stableSince=clock();return;}
-  if(clock()-stableSince<850 || fingerprints.some(f=>difference(f,grid)<(photo?7:1.8))) return;
+  if(!immediate && (!previous || difference(previous,grid)>(photo?4:1.4))) {previous=grid;stableSince=clock();return;}
+  if((!immediate && clock()-stableSince<850) || fingerprints.some(f=>difference(f,grid)<(photo?7:1.8))) return;
   fingerprints.push(grid);
   const w=Math.min(1800,Math.round(video.videoWidth*region.w));
   const canvas=sample(w,Math.max(1,Math.round(w*region.h*video.videoHeight/(region.w*video.videoWidth))));
@@ -102,8 +102,22 @@ function loadOCR() {
 function cleanLines(text) {
   return text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s && !/₽|рубл|\d\s*руб|цен[ауы]|стоимость|\d\s*(тыс\.|млн)|[$€]/iu.test(s));
 }
-async function finish() {
+async function finish(sharingEnded = false) {
   if(!stream) return;
+  const hasPhotos = el('photos').childElementCount > 0;
+  if (!hasPhotos && !frames.length) {
+    if (sharingEnded) {
+      reset();
+      status('Показ вкладки остановлен до первого кадра. Нажми «Захватить объявление» и выбери вкладку с машиной.');
+    } else {
+      status('Пока нет кадров. Выдели мышью область на предпросмотре и нажми «Сохранить первый кадр».');
+    }
+    return;
+  }
+  if (!sharingEnded && phase === 'text' && !frames.length) {
+    status('Сначала выдели текст на предпросмотре и нажми «Сохранить первый кадр».');
+    return;
+  }
   const token=generation;stopSharing();el('result').hidden=false;
   if(!frames.length){status('Захват завершён. Текстовых кадров нет.');return;}
   status('Загрузка русского распознавания…');
@@ -132,10 +146,10 @@ el('start').onclick=async()=>{
     stream=chosen;const track=stream.getVideoTracks()[0];
     if(track.getSettings().displaySurface && track.getSettings().displaySurface!=='browser')throw Error('tab');
     el('clear').hidden=false;el('capture').hidden=false;video.srcObject=stream;
-    track.onended=finish;await video.play();if(token!==generation || !stream)return;
+    track.onended=()=>finish(true);await video.play();if(token!==generation || !stream)return;
     changePhase('photo');timer=setInterval(tick,250);status('Выдели область на предпросмотре.');
   } catch(error){if(token!==generation)return;reset();status(error.message==='unsupported'?'Открой страницу в настольном Chrome с поддержкой захвата вкладки.':error.message==='tab'?'Выбери именно вкладку браузера.':'Захват не начался. Проверь разрешение на показ вкладки.');}
 };
 el('textMode').onclick=()=>{fingerprints=[];changePhase('text');status('Выдели область характеристик или описания.');};
-el('finish').onclick=finish;el('clear').onclick=reset;
+el('finish').onclick=()=>finish();el('clear').onclick=reset;
 window.addEventListener('pagehide',reset);
