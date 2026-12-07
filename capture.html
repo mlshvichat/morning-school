@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Захват объявления · Утренняя школа</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f0f3f1;color:#182a20;font:17px/1.5 system-ui,sans-serif}main{max-width:900px;margin:32px auto;padding:18px}a{color:#245437}section{margin:20px 0;padding:clamp(16px,4vw,32px);border-radius:18px;background:white}h1{font-size:clamp(30px,5vw,48px);line-height:1.08}h2{font-size:22px}button{font:inherit;background:#214832;color:white;border:0;border-radius:9px;padding:10px 15px;cursor:pointer;margin:4px 3px 4px 0}button.secondary{color:#234532;background:#e8eee9}button:disabled{opacity:.5;cursor:default}#preview{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;background:#182a20}#frame{position:relative}#outline{position:absolute;border:3px solid #efb737;pointer-events:none}#photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#photos img{width:100%;display:block}textarea{width:100%;min-height:8em;font:inherit;padding:12px}p{margin:10px 0}#status{font-weight:600}small{color:#45594b}
+</style>
+<main><a href="avito-test.html">← Карточка автомобиля</a><h1>Захват объявления</h1>
+<p>Открой объявление в соседней вкладке Chrome на компьютере. Снимки и распознанный текст останутся в этой странице до закрытия.</p>
+<button id="start">Захватить объявление</button> <button class="secondary" id="clear" hidden>Очистить карточку</button>
+<p id="status" role="status"></p>
+<section id="capture" hidden><h2 id="heading"></h2><p id="guide"></p><div id="frame"><video id="preview" muted autoplay playsinline></video><div id="outline" hidden></div></div>
+<button id="keep" disabled>Запомнить область</button> <button class="secondary" id="redraw" hidden>Изменить область</button>
+<button id="textMode">Перейти к характеристикам и описанию</button> <button id="finish">Завершить захват</button>
+</section>
+<section id="result" hidden><h2>Карточка автомобиля</h2><div id="photos"></div><label for="copy" id="label" hidden>Характеристики и описание · проверь распознанный текст</label><textarea id="copy" hidden></textarea></section></main>
+<script src="capture.js" defer></script></html>
