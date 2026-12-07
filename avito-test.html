@@ -48,7 +48,9 @@ function renderPhotos(urls) {
 }
 const description = document.querySelector('#description');
 const descriptionLabel = document.querySelector('#description-label');
+let activeRequest;
 function clearCard() {
+  activeRequest?.abort();
   description.textContent = '';
   descriptionLabel.textContent = 'Текст объявления';
   galleryVersion++;
@@ -71,7 +73,7 @@ function addSpec(label, value) {
   detail.textContent = value;
   specs.append(term, detail);
 }
-function showListing() {
+async function showListing() {
   clearCard();
   let url;
   try { url = new URL(input.value.trim()); } catch { message.textContent = 'Проверь адрес ссылки.'; return; }
@@ -96,7 +98,26 @@ function showListing() {
   description.textContent = 'Текст продавца пока не загружен.';
   card.hidden = false;
   renderPhotos([]);
-  message.textContent = 'Открыта временная карточка по данным ссылки.';
+  message.textContent = 'Загрузка объявления…';
+  const request = new AbortController();
+  activeRequest = request;
+  try {
+    const response = await fetch('./api/listings/' + match[2], {cache:'no-store', signal:request.signal});
+    if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Сервис объявлений пока недоступен.');
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || 'Не удалось получить объявление.');
+    if (request.signal.aborted) return;
+    if (String(data.id) !== match[2]) throw Error('Источник вернул другое объявление.');
+    title.textContent = data.title;
+    specs.replaceChildren();
+    for (const [label,value] of Object.entries(data.specs)) addSpec(label,value);
+    addSpec('Номер объявления', data.id);
+    description.textContent = data.description || 'У объявления нет доступного описания.';
+    renderPhotos(data.photos);
+    message.textContent = 'Карточка объявления загружена.';
+  } catch (error) {
+    if (!request.signal.aborted) message.textContent = error.message + ' Показаны сведения из ссылки.';
+  }
 }
 form.addEventListener('submit', event => { event.preventDefault(); showListing(); });
 input.addEventListener('input', clearCard);
