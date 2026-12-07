@@ -9,9 +9,9 @@
 <h1>Карточка автомобиля</h1>
 <form id="lookup" autocomplete="off"><label for="link">Ссылка на автомобиль с Авито</label>
 <input id="link" type="url" placeholder="https://www.avito.ru/…" required>
-<button>Показать</button> <button type="button" id="example">Демо · 4 фото</button>
+<button>Показать</button> <button type="button" id="example">Демо · карточка автомобиля</button>
 <small>По ссылке доступны сведения из адреса. Демо показывает галерею на фотографиях другого автомобиля.</small></form>
-<div id="message" role="status"></div><section id="card" hidden><h2 id="vehicle"></h2><p id="photo-status" role="status"></p><div id="gallery"></div><small id="credit"></small><dl id="specs"></dl><button id="close">Закрыть карточку</button></section></main>
+<div id="message" role="status"></div><section id="card" hidden><h2 id="vehicle"></h2><p id="photo-status" role="status"></p><div id="gallery"></div><small id="credit"></small><h3>Характеристики</h3><dl id="specs"></dl><h3 id="description-label">Текст объявления</h3><p id="description"></p><button id="close">Закрыть карточку</button></section></main>
 <script>
 const form = document.querySelector('#lookup');
 const input = document.querySelector('#link');
@@ -46,7 +46,11 @@ function renderPhotos(urls) {
     img.src = url;
   });
 }
+const description = document.querySelector('#description');
+const descriptionLabel = document.querySelector('#description-label');
 function clearCard() {
+  description.textContent = '';
+  descriptionLabel.textContent = 'Текст объявления';
   galleryVersion++;
   gallery.replaceChildren();
   photoStatus.textContent = '';
@@ -82,7 +86,14 @@ function showListing() {
     addSpec('Год', parts[2]);
     if (parts[3]) addSpec('Пробег', Number(parts[3].replaceAll('_','')).toLocaleString('ru-RU') + ' км');
   }
+  const drivetrain = parts?.[1].match(/_(\d[.,]\d)_(at|mt|cvt|amt)$/i);
+  if (drivetrain) {
+    addSpec('Объём двигателя', drivetrain[1].replace('.', ',') + ' л');
+    const transmission = { at: 'Автоматическая', mt: 'Механическая', cvt: 'Вариатор', amt: 'Роботизированная' };
+    addSpec('Коробка передач', transmission[drivetrain[2].toLowerCase()]);
+  }
   addSpec('Номер объявления', match[2]);
+  description.textContent = 'Текст продавца пока не загружен.';
   card.hidden = false;
   renderPhotos([]);
   message.textContent = 'Открыта временная карточка по данным ссылки.';
@@ -92,9 +103,14 @@ input.addEventListener('input', clearCard);
 document.querySelector('#example').onclick = () => {
   clearPage();
   card.hidden = false;
-  title.textContent = 'Chrysler Crossfire · пример галереи';
+  title.textContent = 'Chrysler Crossfire';
   message.textContent = 'Демонстрационные фотографии из Wikimedia Commons.';
   addSpec('Год', '2004');
+  addSpec('Кузов', 'Купе-фастбэк');
+  addSpec('Цвет', 'Чёрный');
+  addSpec('Коробка передач', 'Механическая');
+  descriptionLabel.textContent = 'Учебный пример текста объявления';
+  description.textContent = 'Chrysler Crossfire 2004 года в чёрном цвете. Кузов — купе с покатой линией крыши. Коробка передач механическая. В галерее можно посмотреть автомобиль снаружи и заглянуть в салон.';
   credit.textContent = 'Фото: Christopher Ziemnowicz / Wikimedia Commons, CC0.';
   renderPhotos([
     "https://upload.wikimedia.org/wikipedia/commons/9/9f/2004_Chrysler_Crossfire_black_in_FL_1of6.jpg",
