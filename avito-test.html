@@ -4,14 +4,14 @@
 <title>Карточка автомобиля · Утренняя школа</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f2;color:#182920;font:17px/1.55 system-ui,sans-serif}main{max-width:780px;margin:8vh auto;padding:24px}header{border-bottom:1px solid #cad4cd;padding-bottom:14px;color:#4a6254}h1{font-size:clamp(32px,5vw,54px);line-height:1.1;letter-spacing:-.045em}section,form{background:white;padding:clamp(18px,4vw,34px);border-radius:18px;margin:18px 0}label,h2{font-weight:700}input,button{font:inherit;border-radius:9px;padding:10px 14px}input{display:block;width:100%;margin:7px 0 16px;border:1px solid #778b7d}button{background:#214832;color:white;border:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #679e80}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px}dd{margin:0}p{color:#4a6254}h2{margin:0}small{display:block;margin-top:12px}
-</style>
+#gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#gallery img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f1f4f2;border-radius:10px}#photo-status{margin:12px 0}#credit{font-size:.85em}</style>
 <main><header>Утренняя школа / Тестовый раздел</header>
 <h1>Карточка автомобиля</h1>
 <form id="lookup" autocomplete="off"><label for="link">Ссылка на автомобиль с Авито</label>
 <input id="link" type="url" placeholder="https://www.avito.ru/…" required>
-<button>Показать</button> <button type="button" id="example">Пример с Chrysler</button>
-<small>В этом тесте доступны только сведения из адреса объявления. Загрузка фотографий и описания ещё не подключена.</small></form>
-<div id="message" role="status"></div><section id="card" hidden><h2 id="vehicle"></h2><dl id="specs"></dl><button id="close">Закрыть карточку</button></section></main>
+<button>Показать</button> <button type="button" id="example">Демо · 4 фото</button>
+<small>По ссылке доступны сведения из адреса. Демо показывает галерею на фотографиях другого автомобиля.</small></form>
+<div id="message" role="status"></div><section id="card" hidden><h2 id="vehicle"></h2><p id="photo-status" role="status"></p><div id="gallery"></div><small id="credit"></small><dl id="specs"></dl><button id="close">Закрыть карточку</button></section></main>
 <script>
 const form = document.querySelector('#lookup');
 const input = document.querySelector('#link');
@@ -19,7 +19,38 @@ const card = document.querySelector('#card');
 const specs = document.querySelector('#specs');
 const message = document.querySelector('#message');
 const title = document.querySelector('#vehicle');
+const gallery = document.querySelector('#gallery');
+const photoStatus = document.querySelector('#photo-status');
+const credit = document.querySelector('#credit');
+let galleryVersion = 0;
+function renderPhotos(urls) {
+  const version = ++galleryVersion;
+  gallery.replaceChildren();
+  const sources = [...new Set(urls)].slice(0, 4);
+  let pending = sources.length;
+  let loaded = 0;
+  photoStatus.textContent = pending ? 'Загрузка фотографий…' : 'Фотографии объявления недоступны.';
+  sources.forEach((url, index) => {
+    const img = document.createElement('img');
+    img.alt = 'Фотография автомобиля ' + (index + 1);
+    function finish(ok) {
+      if (version !== galleryVersion) return;
+      if (ok) loaded++;
+      else img.remove();
+      pending--;
+      if (!pending) photoStatus.textContent = loaded ? 'Доступно фото: ' + loaded : 'Не удалось загрузить фотографии.';
+    }
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    gallery.append(img);
+    img.src = url;
+  });
+}
 function clearCard() {
+  galleryVersion++;
+  gallery.replaceChildren();
+  photoStatus.textContent = '';
+  credit.textContent = '';
   card.hidden = true;
   specs.replaceChildren();
   title.textContent = '';
@@ -53,13 +84,24 @@ function showListing() {
   }
   addSpec('Номер объявления', match[2]);
   card.hidden = false;
+  renderPhotos([]);
   message.textContent = 'Открыта временная карточка по данным ссылки.';
 }
 form.addEventListener('submit', event => { event.preventDefault(); showListing(); });
 input.addEventListener('input', clearCard);
 document.querySelector('#example').onclick = () => {
-  input.value = 'https://www.avito.ru/smolensk/avtomobili/chrysler_crossfire_3.2_at_2004_168_151_km_8607047596';
-  showListing();
+  clearPage();
+  card.hidden = false;
+  title.textContent = 'Chrysler Crossfire · пример галереи';
+  message.textContent = 'Демонстрационные фотографии из Wikimedia Commons.';
+  addSpec('Год', '2004');
+  credit.textContent = 'Фото: Christopher Ziemnowicz / Wikimedia Commons, CC0.';
+  renderPhotos([
+    "https://upload.wikimedia.org/wikipedia/commons/9/9f/2004_Chrysler_Crossfire_black_in_FL_1of6.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/3/33/2004_Chrysler_Crossfire_black_in_FL_2of6.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/1/18/2004_Chrysler_Crossfire_black_in_FL_3of6.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/3/3e/2004_Chrysler_Crossfire_black_in_FL_6of6.jpg"
+]);
 };
 document.querySelector('#close').onclick = () => { clearPage(); input.focus(); };
 window.addEventListener('pagehide', clearPage);
