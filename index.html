@@ -56,7 +56,7 @@ const motion=$('motion');
 for(const [id,title] of Object.entries(RoleShow.styles))motion.add(new Option(title,id));
 let mode=new URLSearchParams(location.search).get('motion');
 try{mode=mode||localStorage.getItem('school-motion')}catch{}
-motion.value=Object.hasOwn(RoleShow.styles,mode)?mode:'shot';
+motion.value=Object.hasOwn(RoleShow.styles,mode)?mode:'stops';
 motion.onchange=()=>{
   $('preview').href='preview.html#'+motion.value;
   try{localStorage.setItem('school-motion',motion.value)}catch{}
