@@ -49,3 +49,24 @@
 .motion-choice select{width:auto;flex:1;min-width:150px;padding:10px;border:1px solid #d5cfe3;border-radius:12px;background:white;color:#392572;font:inherit}
 .motion-choice a{color:#5234be}
 @media(prefers-reduced-motion:reduce){.arena *,.arena *:before{animation:none!important}}
+.extended .hub{width:37cqw;animation:withdraw .48s var(--out) both}
+.dial{width:100%;aspect-ratio:1;position:relative;background:radial-gradient(circle,#131122 0 16%,#c0945c 16.5% 17%,#0b0921 17.5% 20%,transparent 20.5% 42%,#161529 62%,transparent 63%),conic-gradient(#4d5267,#1d1b32,#6f7081,#232035,#4d5267);border-radius:50%;box-shadow:0 0 0 .4cqw #f2ce90,0 0 0 .85cqw #171627,0 0 0 1cqw #977347,0 10px 24px #080718cc}
+.dial:before{content:'';position:absolute;inset:2%;border-radius:50%;background:repeating-conic-gradient(#f6d29d 0 1deg,transparent 1deg 5deg);mask:radial-gradient(circle,transparent 65%,black 65.5%)}
+.dial i{position:absolute;inset:0;display:grid;place-items:center;color:#ffdd9e;font:4.7cqw/1 serif}
+.socket{position:absolute;left:40%;top:40%;width:20%;height:20%;border-radius:50%;display:grid;place-items:center;font:900 4cqw/1 system-ui;color:#3e210e;background:linear-gradient(145deg,#fff1bc,#b5803b 42%,#ffe8a6 80%);box-shadow:inset 0 0 0 .35cqw #f6d698,inset 0 0 0 .6cqw #74401a,0 0 0 .55cqw #0a091a;transition:box-shadow .12s}
+.socket.spent{background:#121125;box-shadow:inset 0 .7cqw 1cqw #050413,0 0 0 .3cqw #5e5665;color:transparent}
+.socket.cold,.socket.hot,.socket.lit{background:var(--glow,#fff4ce);box-shadow:0 0 0 .5cqw white,0 0 3cqw 1cqw var(--glow,#ffe598)}
+.socket.cold{--glow:#55edff}.socket.hot{--glow:#ff8753}
+.extended .vs{animation-delay:calc(var(--out) + .42s)}
+.extended .bolt{z-index:5;top:50%;width:13cqw;height:7.6cqw;border-radius:52% 12% 12% 52%;display:grid;place-items:center;font:900 4.2cqw/1 system-ui;color:#311919;letter-spacing:0;border-right:.9cqw double #653710;animation:launch .68s calc(var(--wait) - .68s) both}
+.extended .red .bolt{border-radius:12% 52% 52% 12%;border-left:.9cqw double #653710;border-right:none}
+.extended .blue .bolt:before{right:auto;left:95%;transform:rotate(180deg)}
+.extended .bolt:before{width:100%;opacity:.85}
+@keyframes launch{
+ 0%{opacity:0;transform:translate(calc(-50% + var(--dir)*15cqw),-50%) scale(.48)}
+ 24%{opacity:1;transform:translate(calc(-50% + var(--dir)*13cqw),-55%) scale(1.05)}
+ 64%{opacity:1;transform:translate(calc(-50% + var(--dir)*11cqw),-55%) scale(1.12)}
+ 95%{opacity:1;transform:translate(-50%,-50%) scale(.95)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
+}
+.extended.landed .bolt{display:none}
