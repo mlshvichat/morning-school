@@ -6,11 +6,11 @@
 .portrait{position:relative;margin:auto;width:70%;aspect-ratio:1}
 .coin,.hit{position:absolute;inset:0;border-radius:50%}
 .coin{border:2px solid var(--tone);overflow:hidden;background:radial-gradient(ellipse at 45% 90%,var(--light),#0b0921 75%);box-shadow:0 0 0 5px #0e0e25,0 0 0 6px color-mix(in srgb,var(--tone) 50%,transparent),0 0 42px -10px var(--light);animation:charge .55s var(--wait) both}
-.coin svg,.hub svg{display:block;width:100%;height:100%}
+.hub svg{display:block;width:100%;height:100%}
 .caption{margin:24px 2px 0;animation:announce .5s cubic-bezier(.15,.83,.3,1.1) calc(var(--wait) + .1s) both}
 .caption div{font-weight:750;color:var(--tone);font-size:clamp(11px,2cqw,15px);letter-spacing:.16em;text-transform:uppercase}
 .caption strong{display:block;font-size:clamp(20px,4.7cqw,36px);line-height:1.1;letter-spacing:-.04em;margin-top:7px;overflow-wrap:anywhere}
-.hub,.vs,.sky{position:absolute;top:calc(50px + 17.5cqw);left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hub,.vs,.sky{position:absolute;top:calc(60px + 17.5cqw);left:50%;transform:translate(-50%,-50%);pointer-events:none}
 .hub{width:32%;z-index:3;animation:withdraw .68s 1.95s both}
 .hub svg{filter:drop-shadow(0 10px 24px #040216aa);animation:turn 1.56s cubic-bezier(.16,.57,.17,1) both}
 .vs{font-size:5cqw;font-style:italic;letter-spacing:-.08em;color:#ffe1a0;font-weight:950;animation:announce .4s 2.45s both}
@@ -70,3 +70,8 @@
  100%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
 }
 .extended.landed .bolt{display:none}
+/* Approved portraits in the upper row of the 1024 × 1536 contact sheet. */
+.coin .avatar{display:block;width:100%;height:100%;border-radius:50%;background:#090b17 url("roles.webp") 2.07% .86% / 208.13% auto no-repeat}
+.red .avatar{background-position:96.62% .86%}
+.cards .coin{background:#0b0b1c}
+.cards .avatar{box-shadow:0 0 0 1px var(--tone)}
