@@ -1,24 +1,13 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Жеребьёвка · Утренняя школа</title>
-<link rel="preload" as="image" href="roles.webp"><link rel="stylesheet" href="show.css?v=3"><style>
-*{box-sizing:border-box}body{background:#f4f1fb;color:#231937;font:16px/1.5 system-ui;margin:0}main{max-width:800px;margin:4vh auto;padding:14px}a{color:#473197}h1{font-size:clamp(25px,5vw,36px);letter-spacing:-.04em;margin:12px 0}nav{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}button{padding:10px 14px;border:1px solid #dbd3e8;border-radius:14px;background:white;color:#37285a;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true],#again{background:#5234be;color:white}#again{padding:14px 28px}footer{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}p{color:#5d5470;font-size:14px}</style>
-<main><a href="./">← К тренировке</a><h1>Двойной выстрел</h1><nav></nav><p id="timing"></p><div id="screen"></div><footer><button id="again">Повторить</button><button id="use">Выбрать для игры</button></footer><p>Тестовые имена. Карточки и история тренировок не меняются.</p><details><summary>Предыдущие анимации</summary><nav id="old"></nav></details></main>
-<script src="show.js?v=3"></script><script>
-const descriptions={stops:'6 секунд · Клиент и продавец выбираются по очереди. Между ними барабан меняет направление.',lights:'5,4 секунды · Подсветка пробегает по буквам и отмечает два патрона по очереди.',sync:'4,7 секунды · После замедления одновременно загораются две буквы.'};
-const nav=document.querySelector('nav');
-for(const [k,v] of Object.entries(RoleShow.styles)){
- const b=document.createElement('button');b.textContent=v;b.dataset.mode=k;b.onclick=()=>{if(location.hash==='#'+k)play();else location.hash=k};(descriptions[k]?nav:document.querySelector("#old")).append(b);
-}
-let selected;
+<link rel="preload" as="image" href="roles.webp"><link rel="stylesheet" href="show.css?v=4"><style>
+*{box-sizing:border-box}body{background:#f4f1fb;color:#231937;font:16px/1.5 system-ui;margin:0}main{max-width:800px;margin:4vh auto;padding:14px}a{color:#473197}h1{font-size:clamp(25px,5vw,36px);letter-spacing:-.04em;margin:12px 0}button{padding:10px 14px;border:1px solid #dbd3e8;border-radius:14px;background:white;color:#37285a;font:600 14px system-ui;cursor:pointer}#again{background:#5234be;color:white}#again{padding:14px 28px}footer{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}p{color:#5d5470;font-size:14px}</style>
+<main><a href="./">← К тренировке</a><h1>Две остановки</h1>
+<div id="screen"></div><footer><button id="again">Повторить</button></footer>
+<p>Тестовые имена. Карточки и история тренировок не меняются.</p></main>
+<script src="show.js?v=4"></script><script>
 function play(){
- const hash=location.hash.slice(1);
- selected=Object.hasOwn(RoleShow.styles,hash)?hash:'stops';
- document.querySelector('details').open=!descriptions[selected];
- document.querySelector('h1').textContent=descriptions[selected]?'Двойной выстрел':RoleShow.styles[selected];
- document.querySelector('#timing').textContent=descriptions[selected]||'Исходная версия';
- for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===selected));
- RoleShow.play(document.querySelector('#screen'),selected,['Александр','Дмитрий'],()=>{},['Александр','Дмитрий','Максим','Олег','Виктор','Сергей']);
+  RoleShow.play(document.querySelector('#screen'),['Александр','Дмитрий'],()=>{},['Александр','Дмитрий','Максим','Олег','Виктор','Сергей']);
 }
-window.onhashchange=play;document.querySelector('#again').onclick=play;
-document.querySelector('#use').onclick=()=>{try{localStorage.setItem('school-motion',selected)}catch{}location.href='./?motion='+selected};
+document.querySelector('#again').onclick=play;
 play();
 </script></html>
