@@ -12,3 +12,35 @@ header,.head{background:#171422;color:white}header{border-color:#312a44}
 @media(min-width:1000px){.head{padding-top:34px}.wrap{padding-top:34px}}
 @media(max-width:700px){.head{padding:12px}.nav{background:#221a34}.nav button.active{background:#4b3478}.hero{min-height:236px;padding:24px 20px;border-radius:20px}.hero .stat{display:none}#setup .hero{background-image:linear-gradient(90deg,#130f22f5 0%,#130f22db 55%,#22153e88 100%),url(academy-hero.webp);background-position:70% center}.hero>div:first-child{max-width:100%;min-width:0}.hero h1{font-size:clamp(1.95rem,7vw,2.7rem);overflow-wrap:anywhere}.hero .muted{max-width:32ch}.day{min-height:0}.panel,.role,.libcard{border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.day{transition:none}.day:hover{transform:none}}
+
+/* Lab: keep the day choice and participant entry together on phones. */
+@media (max-width: 700px) {
+  .head { gap: 8px; padding: 10px 14px; }
+  .nav { gap: 2px; padding: 2px; }
+  .nav button { min-height: 44px; padding: 8px 3px; }
+  .wrap { padding: 14px 14px 32px; }
+  #setup .hero {
+    min-height: 144px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background-image: linear-gradient(90deg, #130f22f5, #130f22b0 52%, #130f220a), url(academy-hero.webp);
+    background-position: 76% center;
+  }
+  .hero h1 { font-size: clamp(26px, 7.6vw, 36px); margin: 6px 0 0; }
+  .hero .muted { display: none; }
+  #setup h2 { font-size: 20px; margin: 0 0 10px; }
+  #setup .days { gap: 8px; margin: 0 0 16px; }
+  .day { padding: 11px 42px 11px 15px; gap: 2px; border-radius: 15px; }
+  .day b { font-size: 17px; line-height: 1.3; }
+  .day .number { font-size: 11px; letter-spacing: .035em; }
+  .day:not(.active) .muted { display: none; }
+  .day:not(.active)::after {
+    content: ""; position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+    width: 20px; height: 20px; border: 1px solid #bcb6cf; border-radius: 50%;
+  }
+  .day.active { background: #f5f2ff; }
+  .day.active .muted { margin-top: 3px; line-height: 1.4; }
+  #setup .panel > h2 { margin-bottom: 4px; }
+  #setup .panel > p.muted { font-size: 13px; line-height: 1.45; margin: 0 0 12px; }
+  #setup input, #setup textarea { font-size: 16px; }
+}
