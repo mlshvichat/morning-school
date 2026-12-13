@@ -1,0 +1,51 @@
+.arena{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse at 18% 55%,#143f68,transparent 46%),radial-gradient(ellipse at 85% 55%,#601c32,transparent 47%),#0d0b20;color:white;display:grid;grid-template-columns:1fr 1fr;align-items:start;padding:0 3% 30px;text-align:center;border-radius:20px}
+.arena:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(1px 1px at 10% 12%,#b4d7ff,transparent) 0 0/47px 57px,radial-gradient(1px 1px at 65% 25%,#ffeaac,transparent) 0 0/89px 81px;opacity:.6}
+.show-title{grid-column:span 2;color:#efeaff;font-size:clamp(11px,2.1cqw,14px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:24px 0 16px}
+.pilot{--tone:#65edff;--light:#0083ff;--dir:1;--wait:1.55s;min-width:0;position:relative}
+.pilot.red{--tone:#ffae75;--light:#ff412a;--dir:-1;--wait:2.08s}
+.portrait{position:relative;margin:auto;width:70%;aspect-ratio:1}
+.coin,.hit{position:absolute;inset:0;border-radius:50%}
+.coin{border:2px solid var(--tone);overflow:hidden;background:radial-gradient(ellipse at 45% 90%,var(--light),#0b0921 75%);box-shadow:0 0 0 5px #0e0e25,0 0 0 6px color-mix(in srgb,var(--tone) 50%,transparent),0 0 42px -10px var(--light);animation:charge .55s var(--wait) both}
+.coin svg,.hub svg{display:block;width:100%;height:100%}
+.caption{margin:24px 2px 0;animation:announce .5s cubic-bezier(.15,.83,.3,1.1) calc(var(--wait) + .1s) both}
+.caption div{font-weight:750;color:var(--tone);font-size:clamp(11px,2cqw,15px);letter-spacing:.16em;text-transform:uppercase}
+.caption strong{display:block;font-size:clamp(20px,4.7cqw,36px);line-height:1.1;letter-spacing:-.04em;margin-top:7px;overflow-wrap:anywhere}
+.hub,.vs,.sky{position:absolute;top:calc(50px + 17.5cqw);left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hub{width:32%;z-index:3;animation:withdraw .68s 1.95s both}
+.hub svg{filter:drop-shadow(0 10px 24px #040216aa);animation:turn 1.56s cubic-bezier(.16,.57,.17,1) both}
+.vs{font-size:5cqw;font-style:italic;letter-spacing:-.08em;color:#ffe1a0;font-weight:950;animation:announce .4s 2.45s both}
+.bolt{position:absolute;top:65%;left:50%;width:21%;height:7%;border-radius:8px 60% 60% 8px;transform-origin:center;background:linear-gradient(#fff0b5,#eb9b43 29%,white 48%,var(--tone) 61%,#ac5b29);box-shadow:0 0 9px var(--tone),0 0 22px 4px var(--light);animation:fire .42s calc(var(--wait) - .42s) cubic-bezier(.5,0,.8,.55) both}
+.bolt:before{content:'';position:absolute;right:85%;width:250%;top:15%;height:70%;background:linear-gradient(90deg,transparent,var(--tone));clip-path:polygon(0 50%,100% 0,100% 100%)}
+.hit{background:repeating-conic-gradient(var(--tone) 0 1deg,transparent 1deg 18deg);mask:radial-gradient(transparent 46%,black 47%,transparent 70%);animation:spark .54s var(--wait) both;z-index:1}
+.sky{width:85%;height:40%;z-index:-1;display:none}
+.orbit .sky{display:block;animation:fadeOut .4s 2.4s both}
+.orbit .sky i{display:block;position:absolute;inset:0;border:1px solid #aeb8ff88;border-radius:50%;transform:rotate(-18deg)}
+.orbit .sky i:nth-child(2){transform:rotate(18deg)}.orbit .sky i:last-child{transform:rotate(0)}
+.orbit .bolt{width:11%;height:11%;border-radius:50%;background:white;animation:comet 1.5s calc(var(--wait) - 1.5s) both}
+.orbit .bolt:before{display:none}
+.orbit .hub,.cards .hub,.cards .bolt{display:none}
+.cards .pilot{--wait:1.12s}
+.cards .coin{border-radius:14%;animation:flip 1.5s cubic-bezier(.25,.55,.3,1) both}
+.cards .portrait:before{content:'✦';position:absolute;inset:0;display:grid;place-items:center;font-size:12cqw;border:2px solid var(--tone);color:var(--tone);border-radius:14%;background:repeating-linear-gradient(45deg,#251b3d 0 5px,#302249 5px 7px);animation:cover .85s both}
+.cards .vs{animation-delay:1.45s}
+@keyframes turn{from{transform:rotate(-1260deg) scale(.5)}to{transform:none}}
+@keyframes withdraw{0%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(60deg)}}
+@keyframes fire{0%{opacity:0;transform:translateX(calc(21cqw * var(--dir))) scaleX(calc(-1 * var(--dir)))}20%{opacity:1}98%{opacity:1}100%{transform:translateX(-50%) scaleX(calc(-1 * var(--dir)));opacity:0}}
+@keyframes comet{0%{opacity:0;transform:translateX(calc(30cqw * var(--dir)))}15%{opacity:1}40%{transform:translate(calc(20cqw * var(--dir)),-16cqw)}70%{transform:translate(calc(-9cqw * var(--dir)),-6cqw)}95%{opacity:1}100%{transform:translate(-50%,0);opacity:0}}
+@keyframes charge{0%{filter:brightness(.34) saturate(.35);transform:scale(.8)}35%{filter:brightness(1.45);transform:scale(1.07)}100%{filter:none;transform:none}}
+@keyframes announce{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spark{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(1.65)}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes cover{0%{transform:perspective(650px) translateY(28%) rotateZ(9deg)}100%{transform:perspective(650px) rotateY(90deg)}}
+@keyframes flip{0%,56%{transform:perspective(650px) rotateY(-90deg)}100%{transform:none}}
+.landed *,.landed *:before{animation:none!important}
+.landed :is(.bolt,.hub,.hit,.sky),.landed .portrait:before{display:none}
+.stage:has(.casting){padding:0 0 20px;overflow:hidden}
+.casting .arena{border-radius:0}
+.casting p{font-size:15px;margin:16px auto 0;padding:0 14px;max-width:48ch}
+.casting .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 10px 0}
+.stage .casting button{margin:0;min-width:0}
+.motion-choice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.motion-choice select{width:auto;flex:1;min-width:150px;padding:10px;border:1px solid #d5cfe3;border-radius:12px;background:white;color:#392572;font:inherit}
+.motion-choice a{color:#5234be}
+@media(prefers-reduced-motion:reduce){.arena *,.arena *:before{animation:none!important}}

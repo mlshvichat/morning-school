@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Жеребьёвка · Утренняя школа</title>
+<link rel="stylesheet" href="show.css"><style>
+*{box-sizing:border-box}body{background:#f4f1fb;color:#231937;font:16px/1.5 system-ui;margin:0}main{max-width:800px;margin:4vh auto;padding:14px}a{color:#473197}h1{font-size:clamp(25px,5vw,36px);letter-spacing:-.04em;margin:12px 0}nav{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}button{padding:10px 14px;border:1px solid #dbd3e8;border-radius:14px;background:white;color:#37285a;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true],#again{background:#5234be;color:white}#again{padding:14px 28px}footer{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}p{color:#5d5470;font-size:14px}</style>
+<main><a href="./">← К тренировке</a><h1>Выберите анимацию</h1><nav></nav><div id="screen"></div><footer><button id="again">Повторить</button><button id="use">Выбрать для игры</button></footer><p>Тестовые имена. Карточки и история тренировок не меняются.</p></main>
+<script src="show.js"></script><script>
+const nav=document.querySelector('nav');
+for(const [k,v] of Object.entries(RoleShow.styles)){
+ const b=document.createElement('button');b.textContent=v;b.dataset.mode=k;b.onclick=()=>{if(location.hash==='#'+k)play();else location.hash=k};nav.append(b);
+}
+let selected;
+function play(){
+ const hash=location.hash.slice(1);
+ selected=Object.hasOwn(RoleShow.styles,hash)?hash:'shot';
+ for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.mode===selected));
+ RoleShow.play(document.querySelector('#screen'),selected,['Александр','Дмитрий'],()=>{});
+}
+window.onhashchange=play;document.querySelector('#again').onclick=play;
+document.querySelector('#use').onclick=()=>{try{localStorage.setItem('school-motion',selected)}catch{}location.href='./?motion='+selected};
+play();
+</script></html>
