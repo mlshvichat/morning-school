@@ -77,5 +77,40 @@ const server=http.createServer((req,res)=>{
   state.client=true;state.seller=true;await p.locator('#start').click();
   await p.locator('#live8').waitFor();assert.equal(state.requests,5);
   await ctx.close();console.log('role updates, outage and recovery passed');
+  // Serve only the candidate static files at the Pages origin. All Worker traffic is real.
+  const pages='https://mlshvichat.github.io/morning-school/';
+  const endpoint=fs.readFileSync('role-control.js','utf8').match(/const endpoint = '([^']+)'/)[1];
+  for(const legacy of [false,true]){
+   const live=await b.newContext({reducedMotion:'reduce'});
+   await live.route(pages+'**',async route=>{
+    const file=route.request().url().slice(pages.length);
+    const response=await live.request.get(base+file);
+    await route.fulfill({response});
+   });
+   const site=await live.newPage();
+   site.setDefaultTimeout(12000);
+   await site.goto(pages+(legacy?'index.html?legacy=1':'aureum.html'));
+   for(const name of ['Иван','Анна','Лев']){
+    const field=site.locator(legacy?'#nameInput':'#name');
+    await field.fill(name);await field.press('Enter');
+   }
+   for(const trigger of ['#start',legacy?'#redrawRoles':'#redo8']){
+    const pending=site.waitForResponse(endpoint);
+    await site.locator(trigger).click();
+    const r=await pending;
+    assert.equal(r.status(),200);
+    assert.match(r.headers()['cache-control'],/no-store/);
+    assert.equal(r.headers()['access-control-allow-origin'],new URL(pages).origin);
+    const policy=await r.json();
+    assert.deepEqual(Object.keys(policy).sort(),['client','configured','seller','version']);
+    assert.equal(policy.configured,true);
+    await site.locator(legacy?'#redrawRoles':'#live8').waitFor();
+    const names=await site.locator(legacy?'#show .caption strong':'.cast8 p b').allTextContents();
+    assert.equal(names.length,2);
+    assert.notEqual(names[0],names[1]);
+    for(const [i,role] of ['client','seller'].entries())if(!policy[role])assert.notEqual(names[i],'Иван');
+   }
+   await live.close();console.log('Live Worker, CORS, fresh draw and redraw passed',legacy?'legacy':'Aureum');
+  }
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
