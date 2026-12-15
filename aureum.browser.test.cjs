@@ -44,8 +44,8 @@ const server=http.createServer((req,res)=>{
   }
   const ctx=await b.newContext({reducedMotion:'reduce'}),p=await ctx.newPage();await p.goto(base+'aureum.html');await p.locator('#name').waitFor();
   for(const name of ['Иван Петров','Ваня Смирнов']){await p.locator('#name').fill(name);await p.locator('#add-form button').click()}
-  await p.locator('#start').click();await p.locator('#retry-roles').waitFor();
-  for(let i=1;i<=5;i++){await p.locator('#retry-roles').click();if(i<5)await p.locator('#retry-roles').waitFor()}
+  await p.locator('#start').click();await p.locator('#start-help').filter({hasText:'Перевыборов: 0 из 5'}).waitFor();
+  for(let i=1;i<=5;i++){await p.locator('#start').click();if(i<5)await p.locator('#start-help').filter({hasText:'Перевыборов: '+i+' из 5'}).waitFor()}
   await p.locator('#live8').waitFor();assert.equal(await p.locator('.cast8 p').count(),2);await ctx.close();console.log('five-redraw boundary passed');
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
