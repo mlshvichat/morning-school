@@ -14,7 +14,8 @@ const server=http.createServer((req,res)=>{
   for(const [label,width,height,mobile] of [['desktop',1440,900,false],['phone',390,844,true],['tv',1920,1080,false]]){
    const ctx=await b.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:label==='desktop'?'no-preference':'reduce'});
    const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(base+'aureum.html');await page.locator('#name').waitFor();
+   await page.goto(base);await page.waitForURL('**/aureum.html');await page.locator('#name').waitFor();
+   const fallback=await ctx.newPage();await fallback.goto(base+'index.html?legacy=1');await fallback.locator('#navTrain').waitFor();assert.equal(new URL(fallback.url()).searchParams.get('legacy'),'1');await fallback.close();
    assert.equal(await page.locator('#people .person').count(),0);
    assert.ok(await page.locator('#start').isDisabled());
    for(const name of ['Анна','Максим','Иван']){await page.locator('#name').fill(name);await page.locator('#add-form button').click()}
