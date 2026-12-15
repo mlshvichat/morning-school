@@ -3,7 +3,8 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=__dirname,mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp'};
 const server=http.createServer((req,res)=>{
- const p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ const p=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
  if(!p.startsWith(root+path.sep)){res.writeHead(403);return res.end()}
  fs.readFile(p,(e,b)=>{if(e){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream'});res.end(b)});
 });
