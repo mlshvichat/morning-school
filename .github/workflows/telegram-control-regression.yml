@@ -1,0 +1,20 @@
+name: Telegram role control regression
+on:
+  push:
+    branches: [feature/telegram-role-control]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test telegram-control/roles.test.cjs aureum.integration.test.cjs
+      - run: node --check telegram-control/worker.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node aureum.browser.test.cjs
