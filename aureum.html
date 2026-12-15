@@ -814,5 +814,5 @@ function log8(){
 
 document.fonts.ready.then(()=>{paint8()});watchTabs();syncMotion();media.addEventListener('change',syncMotion);render();if(storageError)$('#storage-status').hidden=false;
 
-})().catch(e=>{console.error(e);const el=document.getElementById('content');el.textContent='Не удалось загрузить рабочие данные. Обновите страницу или откройте действующую версию.';const a=document.createElement('a');a.href='index.html';a.textContent='Действующая версия';el.append(document.createElement('br'),a);document.querySelectorAll('[data-tab]').forEach(b=>b.disabled=true);});
+})().catch(e=>{console.error(e);const el=document.getElementById('content');el.textContent='Не удалось загрузить рабочие данные. Обновите страницу или откройте действующую версию.';const a=document.createElement('a');a.href='index.html?legacy=1';a.textContent='Предыдущая версия';el.append(document.createElement('br'),a);document.querySelectorAll('[data-tab]').forEach(b=>b.disabled=true);});
 </script></body></html>
