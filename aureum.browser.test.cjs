@@ -27,7 +27,9 @@ const server=http.createServer((req,res)=>{
    const client=await page.locator('#phone-link').getAttribute('href');assert.ok(client.includes('#card=client/fri/'));
    assert.equal(await page.locator('#qrbox svg').count(),1);
    const phone=await ctx.newPage();await phone.goto(client);await phone.locator('.direct-card h1').waitFor();
-   assert.ok((await phone.locator('.direct-card .label').innerText()).includes('Легенда клиента'));await phone.close();
+   assert.match((await phone.locator('.direct-card .label').textContent()).trim(),/^Легенда клиента · ПТ-\d{3}$/);
+   assert.ok((await phone.locator('.direct-card h1').textContent()).trim().length>0);
+   assert.ok(await phone.getByRole('link',{name:'Главный экран',exact:true}).isVisible());await phone.close();
    await page.locator('#doneRead').click();await page.locator('#reveal').click();
    const seller=await page.locator('#phone-link').getAttribute('href');assert.ok(seller.includes('#card=seller/fri/'));
    const reader=await ctx.newPage();await reader.goto(seller);await reader.locator('.direct-card h1').waitFor();
