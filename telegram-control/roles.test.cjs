@@ -42,8 +42,8 @@ test('Worker verifies webhook, restricts ownership, persists choices and rejects
   return {bind(...values){params=values;return this},run(){return {meta:stmt.run(...params)}},first(){return stmt.get(...params)}};
  }};
  const random=()=>crypto.randomUUID();
- const origin='https://worker.test';
- const env={DB,WORKER_ORIGIN:origin,OWNER_ID:'123',BOT_TOKEN:random(),SETUP_KEY:random(),WEBHOOK_SECRET:random()};
+ const origin='https://morning-school-control.ivanmlshv92.workers.dev';
+ const env={DB,OWNER_ID:'123',BOT_TOKEN:random()};
  const calls=[];
  t.mock.method(globalThis,'fetch',async(url,init)=>{
   const method=url.split('/').pop(),body=JSON.parse(init.body);
@@ -51,13 +51,14 @@ test('Worker verifies webhook, restricts ownership, persists choices and rejects
   return Response.json({ok:true,result:method==='getMe'?{username:'MorningSchoolControlBot'}:method==='getWebhookInfo'?{url:origin+'/telegram'}:true});
  });
  const request=(path,init)=>worker.fetch(new Request(origin+path,init),{...env});
- const setup=key=>request('/setup',{method:'POST',body:new URLSearchParams({key})});
- assert.equal((await setup('wrong')).status,403);
- assert.equal((await setup(env.SETUP_KEY)).status,200);
- assert.equal(calls[1].body.secret_token,env.WEBHOOK_SECRET);
- delete env.SETUP_KEY;
- assert.equal((await request('/setup')).status,404);
- const send=(id,data,type='private',secret=env.WEBHOOK_SECRET)=>{
+ db.exec('CREATE TABLE install (id INTEGER PRIMARY KEY, expires INTEGER); INSERT INTO install VALUES(1,unixepoch()+900)');
+ const setup=from=>request('/setup',{method:'POST',headers:{Origin:from}});
+ assert.equal((await setup('https://wrong.test')).status,403);
+ assert.equal((await setup(origin)).status,200);
+ const webhookSecret=calls[1].body.secret_token;
+ assert.match(webhookSecret,/^[a-f0-9]{64}$/);
+ assert.equal((await setup(origin)).status,403);
+ const send=(id,data,type='private',secret=webhookSecret)=>{
   const from={id},message={chat:{id,type},message_id:1};
   const update=data?{callback_query:{id:random(),from,message,data}}:{message:{...message,from,text:'/start'}};
   return request('/telegram',{method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':secret},body:JSON.stringify(update)});

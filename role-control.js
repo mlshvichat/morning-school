@@ -1,7 +1,7 @@
 /* Set endpoint to the HTTPS Worker /roles URL after owner setup. */
 (function(root){
   'use strict';
-  const endpoint = '';
+  const endpoint = 'https://morning-school-control.ivanmlshv92.workers.dev/roles';
   async function load(){
     if(!endpoint)throw Error('Missing role settings URL');
     const url=new URL(endpoint);

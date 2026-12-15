@@ -1,5 +1,15 @@
 // Morning School Control — Cloudflare Worker + D1.
-// Set BOT_TOKEN, WEBHOOK_SECRET, OWNER_ID, SETUP_KEY (setup only) as encrypted Worker secrets; DB as a D1 binding.
+// BOT_TOKEN and OWNER_ID are encrypted Worker secrets. DB is a D1 binding.
+// Only the D1 administrator can authorize a one-time webhook installation:
+// CREATE TABLE IF NOT EXISTS install (id INTEGER PRIMARY KEY, expires INTEGER);
+// INSERT OR REPLACE INTO install VALUES(1,unixepoch()+900);
+const HOST='https://morning-school-control.ivanmlshv92.workers.dev';
+async function webhookKey(token){
+ const bytes=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',bytes.encode(token),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const signature=await crypto.subtle.sign('HMAC',key,bytes.encode('MorningSchoolControl/webhook/v1/'+HOST));
+ return Array.from(new Uint8Array(signature),b=>b.toString(16).padStart(2,'0')).join('');
+}
 const ORIGIN = 'https://mlshvichat.github.io';
 const ok = () => new Response('OK');
 const json = (data,status=200) => new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':ORIGIN}});
@@ -30,20 +40,22 @@ function panel(s) {
     [{text:'🔄 Проверить статус',callback_data:'status'}]
   ]}};
 }
-const setupPage = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Morning School Control</title><h1>Подключение Telegram</h1><form method=post><label>Ключ SETUP_KEY <input type=password name=key required autocomplete=off></label><button>Подключить webhook</button></form>';
+const setupPage = '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Morning School Control</title><h1>Подключение Telegram</h1><form method=post><button>Подключить webhook</button></form>';
 export default {
  async fetch(req,env) {
   try {
    const u=new URL(req.url);
-   if(!env.DB||!env.BOT_TOKEN||!env.WEBHOOK_SECRET||env.WEBHOOK_SECRET.length<24) return new Response('Configuration required',{status:503});
-   if(u.pathname==='/setup'&&(!env.SETUP_KEY||env.SETUP_KEY.length<24||u.origin!==env.WORKER_ORIGIN))return new Response('Not found',{status:404});
+   if(!env.DB||!env.BOT_TOKEN) return new Response('Configuration required',{status:503});
+   if(u.origin!==HOST)return new Response('Not found',{status:404});
    if(u.pathname==='/setup'&&req.method==='GET') return new Response(setupPage,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'"}});
    if(u.pathname==='/setup'&&req.method==='POST'){
-    const form=await req.formData();if(form.get('key')!==env.SETUP_KEY)return new Response('Forbidden',{status:403});
+    if(req.headers.get('Origin')!==HOST)return new Response('Forbidden',{status:403});
+    const grant=await env.DB.prepare('DELETE FROM install WHERE id=1 AND expires>unixepoch()').run();
+    if(grant.meta.changes!==1)return new Response('Installation disabled',{status:403});
     const bot=await telegram(env,'getMe',{});
     if(bot.username!=='MorningSchoolControlBot')return new Response('Wrong bot',{status:409});
     await initialize(env);
-    await telegram(env,'setWebhook',{url:u.origin+'/telegram',secret_token:env.WEBHOOK_SECRET,allowed_updates:['message','callback_query'],max_connections:1});
+    await telegram(env,'setWebhook',{url:HOST+'/telegram',secret_token:await webhookKey(env.BOT_TOKEN),allowed_updates:['message','callback_query'],max_connections:1});
     const info=await telegram(env,'getWebhookInfo',{});
     if(info.url!==u.origin+'/telegram')throw Error('Webhook mismatch');
     return new Response('Webhook connected. Open @MorningSchoolControlBot and send /start.',{headers:{'Cache-Control':'no-store'}});
@@ -54,7 +66,7 @@ export default {
     return json({configured:true,seller:!!s.seller,client:!!s.client,version:s.version});
    }
    if(u.pathname!=='/telegram'||req.method!=='POST')return new Response('Not found',{status:404});
-   if(req.headers.get('X-Telegram-Bot-Api-Secret-Token')!==env.WEBHOOK_SECRET)return new Response('Forbidden',{status:403});
+   if(req.headers.get('X-Telegram-Bot-Api-Secret-Token')!==await webhookKey(env.BOT_TOKEN))return new Response('Forbidden',{status:403});
    const update=await req.json(),q=update.callback_query,m=update.message;
    const user=q?.from||m?.from,chat=q?.message?.chat||m?.chat;
    if(!user||chat?.type!=='private'||String(chat.id)!==String(user.id))return ok();
@@ -79,7 +91,7 @@ export default {
     }
     s=await state(env);
     try{await telegram(env,'answerCallbackQuery',{callback_query_id:q.id,text:notice})}catch{}
-    
+
     try{await telegram(env,'editMessageText',{chat_id:chat.id,message_id:q.message.message_id,...panel(s)})}catch{await telegram(env,'sendMessage',{chat_id:chat.id,...panel(s)})}
    }else if(m){await telegram(env,'sendMessage',{chat_id:chat.id,...panel(s)})}
    return ok();
