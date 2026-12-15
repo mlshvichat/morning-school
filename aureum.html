@@ -438,7 +438,7 @@ button,input[type=text],input[type=search],select,textarea{border-radius:var(--r
  <button id="leave">Выйти</button>
  <div id="speech8" class="sr" role="status" aria-live="polite"></div>
 </section>
-<dialog id="book" aria-label="Сценарий"></dialog><script src="draw.js"></script><script src="role-control.js"></script><script src="qrcode.js"></script><script src="aureum-data.js"></script><script>
+<dialog id="book" aria-label="Сценарий"></dialog><script src="draw.js?v=control1"></script><script src="role-control.js?v=control1"></script><script src="qrcode.js"></script><script src="aureum-data.js"></script><script>
 (async()=>{
 
 'use strict';const $=s=>document.querySelector(s),icon=(s)=>`<svg class="icon" aria-hidden="true"><use href="#ms-${s}"/></svg>`,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -722,7 +722,7 @@ async function draw8(redo){
  const origin=phase8,roster=names.slice(),selectedDay=day;
  for(const id of ['start','redo8','more8','live8'])$('#'+id).disabled=true;
  let policy=null;
- try{if(roster.some(SchoolDraw.controlled))policy=await SchoolRoleControl.load();}
+ try{policy=await SchoolRoleControl.load();}
  catch{rolePending=false;for(const id of ['redo8','more8','live8'])$('#'+id).disabled=false;goHome8();feedback('Не удалось проверить актуальные настройки участия. Повторите жеребьёвку.');return}
  rolePending=false;
  for(const id of ['redo8','more8','live8'])$('#'+id).disabled=false;

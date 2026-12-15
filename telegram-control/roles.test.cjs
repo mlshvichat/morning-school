@@ -30,3 +30,53 @@ test('policy is not carried over to another game',()=>{
  assert.deepEqual(draw([ivan,other],[],{},0,{seller:true,client:false}),[other,ivan]);
  assert.deepEqual(draw([ivan,other],[],{},0,{seller:false,client:true}),[ivan,other]);
 });
+
+test('Worker verifies webhook, restricts ownership, persists choices and rejects stale buttons',async t=>{
+ const {DatabaseSync}=require('node:sqlite');
+ const {default:worker}=await import('./worker.mjs');
+ const db=new DatabaseSync(':memory:');
+ t.after(()=>db.close());
+ const DB={prepare(sql){
+  const stmt=db.prepare(sql);
+  let params=[];
+  return {bind(...values){params=values;return this},run(){return {meta:stmt.run(...params)}},first(){return stmt.get(...params)}};
+ }};
+ const random=()=>crypto.randomUUID();
+ const origin='https://worker.test';
+ const env={DB,WORKER_ORIGIN:origin,OWNER_ID:'123',BOT_TOKEN:random(),SETUP_KEY:random(),WEBHOOK_SECRET:random()};
+ const calls=[];
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  const method=url.split('/').pop(),body=JSON.parse(init.body);
+  calls.push({method,body});
+  return Response.json({ok:true,result:method==='getMe'?{username:'MorningSchoolControlBot'}:method==='getWebhookInfo'?{url:origin+'/telegram'}:true});
+ });
+ const request=(path,init)=>worker.fetch(new Request(origin+path,init),{...env});
+ const setup=key=>request('/setup',{method:'POST',body:new URLSearchParams({key})});
+ assert.equal((await setup('wrong')).status,403);
+ assert.equal((await setup(env.SETUP_KEY)).status,200);
+ assert.equal(calls[1].body.secret_token,env.WEBHOOK_SECRET);
+ delete env.SETUP_KEY;
+ assert.equal((await request('/setup')).status,404);
+ const send=(id,data,type='private',secret=env.WEBHOOK_SECRET)=>{
+  const from={id},message={chat:{id,type},message_id:1};
+  const update=data?{callback_query:{id:random(),from,message,data}}:{message:{...message,from,text:'/start'}};
+  return request('/telegram',{method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':secret},body:JSON.stringify(update)});
+ };
+ assert.equal((await send(123,null,'private','wrong')).status,403);
+ await send(999);await send(123,null,'group');
+ assert.equal((await request('/roles')).status,503);
+ await send(123);
+ assert.equal(calls.at(-1).body.reply_markup.inline_keyboard.length,3);
+ async function check(seller,client,version){
+  const r=await request('/roles');
+  assert.equal(r.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await r.json(),{configured:true,seller,client,version});
+ }
+ await send(999,'seller:1:0');await send(123,'seller:1:0','group');await check(false,true,0);
+ await send(123,'seller:1:0');await check(true,true,1);
+ await send(123,'seller:1:0');await send(123,'client:0:0');await check(true,true,1);
+ await send(123,'client:0:1');await check(true,false,2);
+ await send(123,'seller:0:2');await send(123,'status');await check(false,false,3);
+ await send(123,'client:1:3');await check(false,true,4);
+ delete env.DB;assert.equal((await request('/roles')).status,503);
+});

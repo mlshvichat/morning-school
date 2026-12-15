@@ -10,11 +10,23 @@ const server=http.createServer((req,res)=>{
 });
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
- const b=await chromium.launch({headless:true});
+ const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
+ async function mock(ctx){
+  const state={seller:false,client:true,requests:0};
+  await ctx.route('**/role-control.js*',route=>{
+   const body=fs.readFileSync('role-control.js','utf8').replace(/const endpoint = '[^']*';/,"const endpoint = 'https://roles.test/roles';");
+   return route.fulfill({contentType:'application/javascript',body});
+  });
+  await ctx.route('https://roles.test/roles',route=>{
+   state.requests++;
+   return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},status:state.status||200,json:{configured:true,seller:state.seller,client:state.client}});
+  });
+  return state;
+ }
  try{
   for(const [label,width,height,mobile] of [['desktop',1440,900,false],['phone',390,844,true],['tv',1920,1080,false]]){
    const ctx=await b.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:label==='desktop'?'no-preference':'reduce'});
-   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await mock(ctx);const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base);await page.waitForURL('**/aureum.html');await page.locator('#name').waitFor();
    const fallback=await ctx.newPage();await fallback.goto(base+'index.html?legacy=1');await fallback.locator('#navTrain').waitFor();assert.equal(new URL(fallback.url()).searchParams.get('legacy'),'1');await fallback.close();
    assert.equal(await page.locator('#people .person').count(),0);
@@ -46,10 +58,24 @@ const server=http.createServer((req,res)=>{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.deepEqual(errors,[]);await ctx.close();console.log(label+' passed '+width+'x'+height);
   }
-  const ctx=await b.newContext({reducedMotion:'reduce'}),p=await ctx.newPage();await p.goto(base+'aureum.html');await p.locator('#name').waitFor();
-  for(const name of ['Иван Петров','Ваня Смирнов']){await p.locator('#name').fill(name);await p.locator('#add-form button').click()}
-  await p.locator('#start').click();await p.locator('#start-help').filter({hasText:'Перевыборов: 0 из 5'}).waitFor();
-  for(let i=1;i<=5;i++){await p.locator('#start').click();if(i<5)await p.locator('#start-help').filter({hasText:'Перевыборов: '+i+' из 5'}).waitFor()}
-  await p.locator('#live8').waitFor();assert.equal(await p.locator('.cast8 p').count(),2);await ctx.close();console.log('five-redraw boundary passed');
+  const ctx=await b.newContext({reducedMotion:'reduce'}),state=await mock(ctx),p=await ctx.newPage();
+  await p.goto(base+'aureum.html');
+  for(const name of ['Ваня Петров','Анна']){await p.locator('#name').fill(name);await p.locator('#add-form button').click()}
+  async function expectRole(i,n){
+   await p.locator('#live8').waitFor();
+   await p.locator('.cast8 p').nth(i).filter({hasText:'Ваня'}).waitFor();
+   assert.equal(state.requests,n);
+  }
+  await p.locator('#start').click();await expectRole(0,1);
+  state.seller=true;state.client=false;
+  await p.locator('#redo8').click();await expectRole(1,2);
+  state.status=503;await p.locator('#redo8').click();
+  await p.locator('#feedback').filter({hasText:'Не удалось проверить'}).waitFor();
+  assert.ok(await p.locator('#round').isHidden());
+  state.status=200;state.seller=false;
+  await p.locator('#start').click();await p.locator('#start-help').filter({hasText:'Нет подходящей пары'}).waitFor();
+  state.client=true;state.seller=true;await p.locator('#start').click();
+  await p.locator('#live8').waitFor();assert.equal(state.requests,5);
+  await ctx.close();console.log('role updates, outage and recovery passed');
  }finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
