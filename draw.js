@@ -13,7 +13,8 @@ const SchoolDraw=(()=>{
     do{crypto.getRandomValues(r)}while(r[0]>=limit);
     return list[r[0]%list.length];
   }
-  function draw(names,history,schedule,redraws){
+  function controlled(name){return id(name).split(' ').includes('иван')}
+  function draw(names,history,schedule,redraws,policy=null){
     const people=unique(names),ids=people.map(id);
     const previous=schedule?.last?.map(id)||[];
     const recent=history[0]?[id(history[0].client),id(history[0].seller)]:[];
@@ -27,8 +28,8 @@ const SchoolDraw=(()=>{
     const total=a=>(buyers.get(a)||0)+(sales.get(a)||0);
     let pool=[];
     for(const [j,b] of ids.entries()){
-      if(redraws<5 && b.split(' ').includes('иван'))continue;
-      for(const [i,a] of ids.entries())if(a!==b)pool.push({a,b,i,j});
+      if(controlled(b) && (policy ? !policy.seller : redraws<5))continue;
+      for(const [i,a] of ids.entries())if(a!==b && !(policy && controlled(a) && !policy.client))pool.push({a,b,i,j});
     }
     if(!pool.length)return [];
     // Apply each constraint only when at least one valid pair remains.
@@ -54,6 +55,6 @@ const SchoolDraw=(()=>{
     const {i,j}=pick(pool.filter((_,k)=>scores[k]<=best+1));
     return [people[i],people[j]];
   }
-  return {draw,unique,id,clean,pick};
+  return {draw,unique,id,clean,pick,controlled};
 })();
 if(typeof module!=='undefined')module.exports=SchoolDraw;
