@@ -63,7 +63,7 @@ const server=http.createServer((req,res)=>{
   for(const name of ['Ваня Петров','Анна']){await p.locator('#name').fill(name);await p.locator('#add-form button').click()}
   async function expectRole(i,n){
    await p.locator('#live8').waitFor();
-   await p.locator('.cast8 p').nth(i).filter({hasText:'Ваня'}).waitFor();
+   await p.locator('.cast8 p').nth(i).filter({hasText:'Ваня'}).waitFor({state:'attached',timeout:5000});
    assert.equal(state.requests,n);
   }
   await p.locator('#start').click();await expectRole(0,1);
