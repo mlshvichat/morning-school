@@ -438,7 +438,7 @@ button,input[type=text],input[type=search],select,textarea{border-radius:var(--r
  <button id="leave">Выйти</button>
  <div id="speech8" class="sr" role="status" aria-live="polite"></div>
 </section>
-<dialog id="book" aria-label="Сценарий"></dialog><script src="draw.js"></script><script src="qrcode.js"></script><script src="aureum-data.js"></script><script>
+<dialog id="book" aria-label="Сценарий"></dialog><script src="draw.js"></script><script src="role-control.js"></script><script src="qrcode.js"></script><script src="aureum-data.js"></script><script>
 (async()=>{
 
 'use strict';const $=s=>document.querySelector(s),icon=(s)=>`<svg class="icon" aria-hidden="true"><use href="#ms-${s}"/></svg>`,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -532,7 +532,7 @@ function tabs(t,focus=false){if(busy||removing)return;recovery=false;const order
 function render(){const art=$('.art');art.className='art '+(tab==='train'?'':tab);if(tab==='train'){$('#content').innerHTML=`<section class="view"><div class="intro"><span class="label">The Architecture of Mastery</span><h1>Начать тренировку</h1></div><div id="notice"></div><div class="workspace"><div class="directions" role="group" aria-label="Направление">${days.map(([k,a,b])=>`<button class="direction" data-day="${k}" aria-label="${a}. ${b}" aria-pressed="${day===k}">${marks[k]}<span><strong>${a}</strong><span class="sub">${b}</span></span></button>`).join('')}</div><section class="roster"><div class="row spread"><h3>Участники</h3><span id="count" class="muted"></span></div><form id="add-form" novalidate><label class="sr" for="name">Имя сотрудника</label><input id="name" enterkeyhint="next" autocomplete="off" type="text" placeholder="Имя сотрудника" maxlength="60" aria-describedby="feedback"/><button class="primary" type="submit"><i aria-hidden="true" class="plus"></i>Добавить</button></form><div id="feedback" class="feedback" role="status"></div><ul id="people" aria-label="Список участников"></ul><button class="quiet" id="paste">Вставить список</button></section></div><div class="actions"><button class="primary" aria-describedby="start-help" id="start">${icon('play')} Начать жеребьёвку</button><div class="helper" id="start-help"></div></div></section>`;document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(day===b.dataset.day)return;day=b.dataset.day;save();traceMark(b);document.querySelectorAll('[data-day]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));announce('Выбрано: '+b.getAttribute('aria-label'))});$('#add-form').onsubmit=e=>{e.preventDefault();addOne()};$('#name').value=draftDS;$('#name').oninput=onNameDS;$('#paste').onclick=()=>openDialog('paste');$('#start').onclick=start;renderRoster();renderNotice();}
 else if(tab==='library'){$('#content').innerHTML=`<section class="view wide"><span class="label">The Portal / Библиотека</span><h1>Сценарии</h1><p class="muted"><span id="totals"></span></p><select id="chooseDay" aria-label="День"><option value="">Все направления</option><option value="mon">Понедельник</option><option value="wed">Среда</option><option value="fri">Пятница</option></select><p hidden></p><div class="searchbar">${icon('search')}<label class="sr" for="search">Поиск по модели или теме</label><input type="search" id="search" placeholder="Модель, номер или тема" value="${esc(query)}"></div><div id="results" aria-live="polite"></div></section>`;$('#search').oninput=e=>{query=e.target.value;renderResults()};renderResults();}
 else if(records.length&&!labHistory){log8()}else{$('#content').innerHTML=`<section class="view wide"><span class="label">The Portal / История</span><h1>История тренировок</h1><div class="emptyState">${icon('history')}<h2>Пока нет завершённых тренировок</h2><p class="muted">Завершённые раунды появятся здесь.</p><button id="go-training" class="primary">К тренировке</button></div></section>`;$('#go-training').onclick=()=>tabs('train',true)}}
-function feedback(s){$('#feedback').textContent=s;$('#name').setAttribute('aria-invalid',String(!!s))}function updateCount(){ $('#count').textContent=names.length+' '+(names.length%100>=11&&names.length%100<=14?'участников':names.length%10===1?'участник':names.length%10>=2&&names.length%10<=4?'участника':'участников');priorityDS();$('#start-help').textContent=names.length<2?(names.length?'Добавьте ещё одного участника.':'Нужно минимум два участника.'):blockedDraw?'Продавец доступен с пятого перевыбора. Перевыборов: '+blockedRedraws+' из 5.':''; }
+function feedback(s){$('#feedback').textContent=s;$('#name').setAttribute('aria-invalid',String(!!s))}function updateCount(){ $('#count').textContent=names.length+' '+(names.length%100>=11&&names.length%100<=14?'участников':names.length%10===1?'участник':names.length%10>=2&&names.length%10<=4?'участника':'участников');priorityDS();$('#start-help').textContent=names.length<2?(names.length?'Добавьте ещё одного участника.':'Нужно минимум два участника.'):roleBlocked?'Нет подходящей пары с текущими настройками участия.':blockedDraw?'Продавец доступен с пятого перевыбора. Перевыборов: '+blockedRedraws+' из 5.':''; }
 function renderRoster(added=[]){const before=added.length?measureList():new Map(),oldTop=$('#people').scrollTop;$('#people').innerHTML=names.length?names.map((n,i)=>`<li class="person ${added.includes(id(n))?'enter':''}" data-person="${i}"><span>${esc(n)}</span><button aria-label="Удалить ${esc(n)}" data-remove="${i}">${icon('close')}</button></li>`).join(''):`<li class="empty"><p class="muted">Список пока пуст. Добавьте имя сотрудника.</p></li>`;$('#people').scrollTop=added.length?$('#people').scrollHeight:oldTop;document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>remove(+b.dataset.remove,b));updateCount();save();if(added.length){settleList(before);rollCount();const plus=$('.plus');if(plus?.animate&&!reduced())plus.animate([{transform:'translateY(0)'},{transform:'translateY(2px)',offset:.28},{transform:'translateY(0)'}],{duration:190,easing:settle})}}
 function addOne(){if(removing||busy)return;const input=$('#name'),n=clean(input.value);if(n.length>60){feedback('Максимум 60 символов.');return}if(!n){feedback('Введите имя сотрудника.');input.focus();return}if(names.some(x=>id(x)===id(n))){feedback('Такой участник уже есть. Для разных людей укажите фамилии.');input.focus();return}names.push(n);blockedDraw=false;blockedRedraws=0;input.value='';draftDS='';feedback('');renderRoster([id(n)]);announce('Добавлено имя — '+n);input.focus({preventScroll:true});return true}
 function remove(i,b){if(removing||busy)return;removing=true;priorityDS();const li=b.closest('li'),n=names[i],token=epoch;li.classList.remove('enter');li.classList.add('exit');
@@ -546,9 +546,9 @@ function priorityDS(){
  for(const [el,on] of [[a,addFirst],[s,!addFirst]]){
   el.classList.toggle('primary',on);el.classList.toggle('secondary',!on);
  }
- s.disabled=!possible||busy||removing;
- a.disabled=busy||removing;
- const label=blockedDraw?'Перевыбрать':draft&&possible?'Добавить и начать':'Начать жеребьёвку';
+ s.disabled=!possible||busy||removing||rolePending;
+ a.disabled=busy||removing||rolePending;
+ const label=blockedDraw&&!roleBlocked?'Перевыбрать':draft&&possible?'Добавить и начать':'Начать жеребьёвку';
  if(!busy&&s.dataset.caption!==label){
   s.dataset.caption=label;s.innerHTML=icon('play')+' '+label;
  }
@@ -700,7 +700,7 @@ return {loaded,set(pair){round=pair},paint(end,sec,portrait){
 })();
 const board=$('#round'), stage8=$('#stage8'),pick8=SchoolDraw.draw;
 let records=Array.isArray(stored.history)?stored.history.map(h=>({...h,code:h.id||h.code})):[],prior=stored.schedule||null,pair8=null,attempts8=0,phase8='home',draws8=0,anim8=0,stamp8=0,elapsed8=0,ready8=false,hasError8=false,locked8=false;
-let labHistory=false;
+let labHistory=false,rolePending=false,roleBlocked=false;
 function save(){try{localStorage.setItem(key,JSON.stringify({names,day,used,history:records.map(r=>({...r,id:r.code})),schedule:prior}));}catch{storageError=true;const n=$('#storage-status');if(n)n.hidden=false;}}
 
 const sync8=()=>{if(reduced()&&['drawing','completing'].includes(phase8))settle8()};
@@ -716,11 +716,20 @@ function run8(){
  document.body.classList.add('show-game');board.hidden=false;
  window.scrollTo(0,0);draw8(false)
 }
-function draw8(redo){
- if(redo&&phase8!=='result'||!redo&&!['home','complete'].includes(phase8))return;
+async function draw8(redo){
+ if(rolePending||redo&&phase8!=='result'||!redo&&!['home','complete'].includes(phase8))return;
+ rolePending=true;
+ const origin=phase8,roster=names.slice(),selectedDay=day;
+ for(const id of ['start','redo8','more8','live8'])$('#'+id).disabled=true;
+ let policy=null;
+ try{if(roster.some(SchoolDraw.controlled))policy=await SchoolRoleControl.load();}
+ catch{rolePending=false;for(const id of ['redo8','more8','live8'])$('#'+id).disabled=false;goHome8();feedback('Не удалось проверить актуальные настройки участия. Повторите жеребьёвку.');return}
+ rolePending=false;
+ for(const id of ['redo8','more8','live8'])$('#'+id).disabled=false;
+ if(phase8!==origin||day!==selectedDay||JSON.stringify(names)!==JSON.stringify(roster)){if(phase8==='home')updateCount();return}
  attempts8=redo?attempts8+1:blockedDraw?blockedRedraws+1:0;
- const two=pick8(names,records,prior,attempts8);
- if(two.length!==2){blockedDraw=true;blockedRedraws=attempts8;goHome8();return} blockedDraw=false;blockedRedraws=0;
+ const two=pick8(roster,records,prior,attempts8,policy);
+ if(two.length!==2){roleBlocked=!!policy;blockedDraw=!policy;blockedRedraws=policy?0:attempts8;goHome8();return} roleBlocked=false;blockedDraw=false;blockedRedraws=0;
  if(!redo||!current)current=pickCase(day);pair8={client:two[0],seller:two[1],day,code:current.code,title:current.title};prior={last:two};save();draws8++;
  artist8.set(pair8);phase8='drawing';elapsed8=0;
  board.classList.toggle('opening',!redo&&!reduced());paint8();controls8();
