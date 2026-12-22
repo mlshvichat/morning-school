@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Утренняя школа · Диагональ</title>
-<link rel="stylesheet" href="diagonal/style.css">
+<link rel="stylesheet" href="diagonal/style.css?v=prep1">
 <link rel="preload" href="diagonal/duel.webp" as="image">
 <script src="diagonal/arena.js"></script>
 <script src="diagonal/reader.js"></script>
@@ -8,6 +8,10 @@
 <div class="shell"><header><div class="brand">УТРЕННЯЯ ШКОЛА</div><nav class="tabs" role="tablist" aria-label="Разделы"><button id="tab-train" role="tab" aria-selected="true" aria-controls="content" data-tab="train">Тренировка</button><button id="tab-library" role="tab" aria-selected="false" aria-controls="content" data-tab="library" tabindex="-1">Сценарии</button><button id="tab-history" role="tab" aria-selected="false" aria-controls="content" data-tab="history" tabindex="-1">История</button><i class="tab-rail" aria-hidden="true"></i></nav></header><main><div class="art" aria-hidden="true"></div><p id="storage-status" hidden role="status">Хранилище недоступно. Данные могут не сохраниться после перезагрузки.</p><div id="content" role="tabpanel" aria-labelledby="tab-train"></div></main></div><div id="announce" class="sr" role="status" aria-live="polite"></div>
 <dialog id="modal" aria-labelledby="dialog-title"><div class="row spread"><h2 id="dialog-title">Вставить список</h2><button class="dialogClose" id="close-dialog" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#ms-close"/></svg></button></div><div id="dialog-body"></div></dialog>
 <section id="round" style="outline:none" hidden aria-label="Игровая арена">
+ <div class="preparing" role="status">
+  <div aria-hidden="true"><i></i><i></i><i></i></div>
+  Подготовка жеребьёвки…
+ </div>
  <div class="banner" tabindex="-1"><h2 id="heading8"></h2><span class="kind" id="kind8"></span></div>
  <div class="stage8"><canvas id="stage8" width="1672" height="941" aria-label="Игровая арена"></canvas></div>
  <div class="timebar" aria-hidden="true"><div id="timefill"></div></div>

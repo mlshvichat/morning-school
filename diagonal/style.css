@@ -147,8 +147,16 @@ header{display:block;height:auto;padding:0}
 .figures{display:grid;grid-template-columns:1fr 1fr;gap:.65em;font-weight:700}
 .figures small{display:block;color:#ac100c}
 .hero h1{text-transform:none}
-#round[data-phase=pending]>*{display:none}
-#round[data-phase=pending]:before{content:"Проверяем допуски участников…";margin:auto}
+#round[data-phase=pending]>:not(.preparing),.preparing{display:none}
+#round[data-phase=pending]>.preparing{display:block;margin:auto;padding:1rem;text-align:center;font:700 clamp(22px,5vw,52px)/1.2 Oswald,sans-serif}
+.preparing div{display:flex;justify-content:center;gap:.16em;transform:skew(-24deg);margin-bottom:.6em}
+.preparing i{width:.32em;height:1.2em;background:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(:has(#reduced:checked)) .preparing i{animation:prepare-draw 1.15s ease-in-out var(--delay,0s) infinite}
+ .preparing i:nth-child(2){--delay:.13s}
+ .preparing i:nth-child(3){--delay:.26s}
+}
+@keyframes prepare-draw{0%,65%,100%{transform:translateY(0)}32%{transform:translateY(-22%)}}
 #round:fullscreen{background:var(--paper);overflow:auto}
 #add-form button{background:var(--ink);color:white;border-color:var(--ink)}
 #start{color:white}
